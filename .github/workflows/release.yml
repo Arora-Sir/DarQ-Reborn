@@ -105,6 +105,7 @@ jobs:
           echo "$LINEAGE" | tail -1 | grep -qx "$(echo "$EXPECTED_CERT_SHA256" | lower)" || { echo "The lineage does not end at the new certificate"; exit 1; }
           BADGING=$("$BT/aapt2" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='$PACKAGE' versionCode='$VERSION_CODE' versionName='$VERSION'" || { echo "Unexpected package or version"; exit 1; }
+          python3 scripts/release/verify_release.py "$APK"
           cp "$APK" "DarQ-Reborn.$VERSION.apk"
           sha256sum "DarQ-Reborn.$VERSION.apk" > "DarQ-Reborn.$VERSION.apk.sha256"
 

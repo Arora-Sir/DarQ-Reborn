@@ -1,0 +1,21 @@
+# Permissions the release APK may request. A new one fails scripts/release/verify_release.py until it is added here on purpose.
+# A leading dot means the permission is prefixed with the package id.
+android.permission.INTERNET
+android.permission.ACCESS_NETWORK_STATE
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.ACCESS_FINE_LOCATION
+android.permission.ACCESS_BACKGROUND_LOCATION
+android.permission.READ_EXTERNAL_STORAGE
+android.permission.QUERY_ALL_PACKAGES
+android.permission.REQUEST_INSTALL_PACKAGES
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+android.permission.POST_NOTIFICATIONS
+android.permission.SCHEDULE_EXACT_ALARM
+android.permission.USE_EXACT_ALARM
+android.permission.WAKE_LOCK
+moe.shizuku.privileged.api.permission.API_V2
+moe.shizuku.manager.permission.API_V23
+af.shizuku.plus.api.permission.API_V2
+af.shizuku.plus.permission.API_V23
+.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
