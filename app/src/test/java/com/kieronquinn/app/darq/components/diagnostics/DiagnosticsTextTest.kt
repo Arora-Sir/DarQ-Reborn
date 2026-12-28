@@ -108,6 +108,20 @@ class DiagnosticsTextTest {
     }
 
     @Test
+    fun shortReportTravelsWholeInTheLink() {
+        val report = "Mode: Root\none short line"
+        assertTrue(DiagnosticsText.carriesWholeLog(DiagnosticsText.bugReportUrl("v", "a", "d", "m", report), report))
+    }
+
+    @Test
+    fun longReportDoesNotCountAsWhole() {
+        val trimmed = "log line\n".repeat(2000)
+        assertFalse(DiagnosticsText.carriesWholeLog(DiagnosticsText.bugReportUrl("v", "a", "d", "m", trimmed), trimmed))
+        val overMargin = "x".repeat(6500)
+        assertFalse(DiagnosticsText.carriesWholeLog(DiagnosticsText.bugReportUrl("v", "a", "d", "m", overMargin), overMargin))
+    }
+
+    @Test
     fun featureUrlCarriesProblemAndSolution() {
         val url = DiagnosticsText.featureRequestUrl("Root", "need X", "do Y")
         assertEquals(

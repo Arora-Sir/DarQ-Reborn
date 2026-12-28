@@ -58,11 +58,31 @@ object DiagnosticsDialogs : KoinComponent {
         ReportSendOptionsBottomSheetFragment.show(activity, report)
     }
 
-    // NOTE: A link cannot attach a file, so the form gets a short summary in its log field and the full log goes to the clipboard to paste under it.
+    // NOTE: A link cannot attach a file, so a long log goes to the clipboard and to Downloads, and the form gets a short summary.
+    // NOTE: The dialog comes before the browser because a toast alone lets the form be submitted without the log.
     fun openBugReport(activity: AppCompatActivity, report: String, description: String? = null, steps: String? = null) {
-        copy(activity, DiagnosticsText.fitForIssue(report), R.string.diagnostics_copied_form)
-        val summary = DiagnosticsText.logSummary(report, activity.getString(R.string.diagnostics_summary_note))
-        openInBrowser(activity, DiagnosticsText.bugReportUrl(header.appVersion, header.android, header.device, header.mode, summary, description, steps))
+        fun formUrl(log: String) = DiagnosticsText.bugReportUrl(header.appVersion, header.android, header.device, header.mode, log, description, steps)
+
+        val wholeUrl = formUrl(report)
+        if (DiagnosticsText.carriesWholeLog(wholeUrl, report)) {
+            openInBrowser(activity, wholeUrl)
+            return
+        }
+        MaterialAlertDialogBuilder(activity)
+            .setIcon(R.drawable.ic_about)
+            .setTitle(R.string.diagnostics_form_title)
+            .setMessage(R.string.diagnostics_form_content)
+            .setPositiveButton(R.string.diagnostics_form_open) { _, _ ->
+                activity.lifecycleScope.launch {
+                    val name = fileName()
+                    val saved = withContext(Dispatchers.IO) { writeToDownloads(activity, name, report) }
+                    val note = if (saved) activity.getString(R.string.diagnostics_summary_note_saved, name) else activity.getString(R.string.diagnostics_summary_note)
+                    copy(activity, DiagnosticsText.fitForIssue(report), R.string.diagnostics_copied_form)
+                    openInBrowser(activity, formUrl(DiagnosticsText.logSummary(report, note)))
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showBlurred(activity)
     }
 
     /**
@@ -86,21 +106,21 @@ object DiagnosticsDialogs : KoinComponent {
     private fun fileName() = "darq-reborn-log-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".txt"
 
     //MediaStore Downloads needs no storage permission on Android 10 and later, which is DarQ's minimum
+    private fun writeToDownloads(context: Context, name: String, report: String): Boolean = try {
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, name)
+            put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+        uri != null && resolver.openOutputStream(uri)?.use { it.write(report.toByteArray()) } != null
+    } catch (e: Exception) {
+        false
+    }
+
     internal fun saveToDownloads(activity: AppCompatActivity, report: String) {
         activity.lifecycleScope.launch {
-            val saved = withContext(Dispatchers.IO) {
-                try {
-                    val values = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, fileName())
-                        put(MediaStore.Downloads.MIME_TYPE, "text/plain")
-                    }
-                    val resolver = activity.contentResolver
-                    val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return@withContext false
-                    resolver.openOutputStream(uri)?.use { it.write(report.toByteArray()) } != null
-                } catch (e: Exception) {
-                    false
-                }
-            }
+            val saved = withContext(Dispatchers.IO) { writeToDownloads(activity, fileName(), report) }
             Toasts.show(activity, if (saved) R.string.diagnostics_saved else R.string.diagnostics_save_failed, long = true)
         }
     }

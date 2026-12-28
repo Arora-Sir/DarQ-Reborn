@@ -1,6 +1,6 @@
 # Privacy Policy for DarQ Reborn
 
-Effective 2026-10-26. Developer: Mohit Arora (@Arora-Sir).
+Effective 2026-12-27. Developer: Mohit Arora (@Arora-Sir).
 
 ## Tier
 Network by Function. DarQ Reborn uses the network only to check GitHub for new releases and to download an update you approve. There are no accounts, analytics, ads or developer servers.
@@ -18,7 +18,7 @@ DarQ keeps its settings (selected apps, schedule, theme choices) in app storage 
 * `READ_EXTERNAL_STORAGE` lets you pick a backup file to restore.
 
 ## Reports and diagnostics
-Report an issue shows the exact text before anything leaves the device. Installed apps are replaced by short codes, and coordinates and email addresses are removed. Nothing is sent until you tap a send option. GitHub opens in your default browser with a prefilled form, and the full log is copied to your clipboard so you can paste it.
+Report an issue shows the exact text before anything leaves the device. Installed apps are replaced by short codes, and coordinates and email addresses are removed. Nothing is sent until you tap a send option. GitHub opens in your default browser with a prefilled form. A log too long for the form is copied to your clipboard and saved to your Downloads folder, so you can paste it or attach it. That file stays there until you delete it, even if you uninstall DarQ.
 
 ## Backups
 Backup and Restore writes a settings file to a location you choose. Android backups exclude crash reports, the app list cache and diagnostic preferences.

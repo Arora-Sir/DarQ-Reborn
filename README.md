@@ -40,6 +40,7 @@ If your device is not rooted, you must set up **Shizuku** before running DarQ:
 > * **Xiaomi / Redmi / POCO:** You must enable **"USB Debugging (Security settings)"** in Developer Options, and set Shizuku's Battery Saver to **"No restrictions"** in system App Info.
 > * **OPPO / OnePlus / Realme:** You must enable the **"Disable permission monitoring"** (or **"Disable system optimization"** in newer builds) setting in Developer Options to prevent the OS from blocking the connection.
 > * **Background Service Termination (OnePlus / Oppo / Xiaomi):** If you find that you have to manually open DarQ to make apps dark again after a while, the system has killed the background DarQ process. Go to **Advanced Options** in the app, enable **"Keep service running in background"**, and click **"Manage Notification"** to hide or minimize the status bar icon if desired.
+> * **MediaTek Devices on Shizuku 13.6.0:** Official Shizuku 13.6.0 can crash when starting UserServices on some MediaTek devices, causing a Service Timeout in DarQ. See the [FAQ](https://github.com/Arora-Sir/DarQ-Reborn/blob/master/app/src/main/assets/faq.md#why-does-darq-show-service-timeout-when-shizuku-is-running-and-permission-is-granted) or switch to the `thedjchi` Shizuku fork above.
 
 ### Xposed / LSPosed Mode Setup
 
@@ -129,10 +130,10 @@ If the page stays white, see [why every app can stay light](https://github.com/A
 
 **Settings > Report an issue** opens one form for a bug or a feature idea. For bugs you can type what happened and the steps, and the diagnostic log is included by default.
 
-* **Suggest a feature** sends no log, and the card says so. Only **Report a bug** includes the diagnostic log.
+* **Feature idea** sends no log, and the card says so. Only **Bug report** includes the diagnostic log.
 * The preview shows a summary, the last crash and handled errors first, and keeps the full log behind **Show full log**.
 * Every app you have installed is replaced by a short code, and coordinates and email addresses are removed. You see exactly what would be sent.
-* Nothing leaves your device until you tap **Continue to GitHub** or one of the other send options. GitHub opens in your default browser with the form prefilled, and the full log is copied for you to paste.
+* Nothing leaves your device until you tap **Continue to GitHub** or one of the other send options. GitHub opens in your default browser with the form prefilled. A log too long for the form is copied for you to paste and saved to Downloads for you to attach.
 * If DarQ closes unexpectedly, the next launch offers the crash report once.
 
 ## Support, credits and updates
@@ -152,7 +153,7 @@ See the [FAQ](https://github.com/Arora-Sir/DarQ-Reborn/blob/master/app/src/main/
 
 ## Troubleshooting & Bug Reporting
 
-Open **Report an issue** in DarQ settings. It takes what happened and the steps, adds a redacted diagnostic log you can review first, and opens a prefilled GitHub form in your browser with the full log copied for you to paste. If DarQ closes unexpectedly, the next launch offers the saved crash report once.
+Open **Report an issue** in DarQ settings. It takes what happened and the steps, adds a redacted diagnostic log you can review first, and opens a prefilled GitHub form in your browser. A long log is copied and saved to Downloads, so you can paste it or attach it. If DarQ closes unexpectedly, the next launch offers the saved crash report once.
 
 If DarQ cannot start at all, capture a log on the device instead:
 

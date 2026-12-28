@@ -169,7 +169,10 @@ class UpdateDownloadBottomSheetViewModelImpl : UpdateDownloadBottomSheetViewMode
         val downloadFolder = File(context.cacheDir, "updates")
         val existingFile = File(downloadFolder, update.assetName)
         Log.d("DarQUpdate", "startDownload: File path = ${existingFile.absolutePath}, exists = ${existingFile.exists()}, length = ${existingFile.length()}")
-        if (existingFile.exists() && existingFile.length() > 0) {
+        val reusable = UpdateChecker.isReusableApk(existingFile, update.assetSize) {
+            context.packageManager.getPackageArchiveInfo(it.absolutePath, 0)?.packageName
+        }
+        if (reusable) {
             Log.d("DarQUpdate", "startDownload: Cached update file found, bypassing network call")
             viewModelScope.launch {
                 try {
@@ -204,6 +207,7 @@ class UpdateDownloadBottomSheetViewModelImpl : UpdateDownloadBottomSheetViewMode
                     Log.d("DarQUpdate", "downloadUpdate: Cache updates folder: exists=${it.exists()} created=$created")
                 }
                 val outputFile = File(downloadFolder, fileName)
+                val partialFile = File(downloadFolder, UpdateChecker.partialName(fileName))
                 try {
                     if (outputFile.exists()) {
                         val deleted = outputFile.delete()
@@ -220,7 +224,6 @@ class UpdateDownloadBottomSheetViewModelImpl : UpdateDownloadBottomSheetViewMode
 
                     if (!response.isSuccessful) {
                         Log.e("DarQUpdate", "downloadUpdate: Network request failed with code: ${response.code}")
-                        if (outputFile.exists()) outputFile.delete()
                         cancelNotification(context)
                         _downloadState.emit(State.Failed("HTTP Error: ${response.code}"))
                         return@withContext
@@ -228,7 +231,6 @@ class UpdateDownloadBottomSheetViewModelImpl : UpdateDownloadBottomSheetViewMode
 
                     val body = response.body ?: run {
                         Log.e("DarQUpdate", "downloadUpdate: Response body is null")
-                        if (outputFile.exists()) outputFile.delete()
                         cancelNotification(context)
                         _downloadState.emit(State.Failed("Empty response body"))
                         return@withContext
@@ -241,7 +243,7 @@ class UpdateDownloadBottomSheetViewModelImpl : UpdateDownloadBottomSheetViewMode
                     var lastNotifiedBytes = 0L
 
                     body.byteStream().use { input ->
-                        FileOutputStream(outputFile).use { output ->
+                        FileOutputStream(partialFile).use { output ->
                             val buffer = ByteArray(8192)
                             var bytesRead: Int
                             while (input.read(buffer).also { bytesRead = it } != -1) {
@@ -267,6 +269,7 @@ class UpdateDownloadBottomSheetViewModelImpl : UpdateDownloadBottomSheetViewMode
                     }
 
                     Log.d("DarQUpdate", "downloadUpdate: Byte stream write complete. Total downloaded = $downloadedBytes bytes")
+                    if (!partialFile.renameTo(outputFile)) throw IOException("Could not save the downloaded update")
 
                     val outputUri = FileProvider.getUriForFile(
                         context,
@@ -280,8 +283,8 @@ class UpdateDownloadBottomSheetViewModelImpl : UpdateDownloadBottomSheetViewMode
                 } catch (e: Exception) {
                     Log.e("DarQUpdate", "downloadUpdate: Exception caught during update download", e)
                     try {
-                        if (outputFile.exists()) {
-                            val deleted = outputFile.delete()
+                        if (partialFile.exists()) {
+                            val deleted = partialFile.delete()
                             Log.d("DarQUpdate", "downloadUpdate: Deleted partially downloaded file: $deleted")
                         }
                     } catch (ex: Exception) {

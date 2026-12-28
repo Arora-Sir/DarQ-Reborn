@@ -42,7 +42,8 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 private const val STATUS_POLL_MS = 600L
-private const val STATUS_CONNECT_WAIT_MS = 9_000L
+// NOTE: A slow bind can still succeed until the connection gives up, so the status turns red only after that.
+private const val STATUS_CONNECT_WAIT_MS = DarqServiceConnectionProvider.SERVICE_TIMEOUT
 
 class SettingsFragment : BaseSettingsFragment<FragmentSettingsBinding>(FragmentSettingsBinding::inflate), AutoExpandOnRotate, ProvidesOverflow {
 
