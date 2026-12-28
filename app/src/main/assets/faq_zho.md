@@ -71,6 +71,14 @@ DarQ 使用了一个只能用特权指令才能调用的隐藏的 API（`IActivi
 
 此外，DarQ 现在会自动检测并重连 Shizuku，无论 Shizuku 何时在后台启动或重启，您都无需手动打开 DarQ 来触发连接。
 
+### 为什么 Shizuku 已运行且已授权，但 DarQ 仍提示"服务超时"？
+
+在部分联发科（MediaTek）设备上，官方 Shizuku 13.6.0 会在 DarQ 服务启动之前于 `LoadedApk.makeApplicationInner()` 中崩溃。仅执行 Shell 命令的应用仍可正常工作。DarQ 依赖 Shizuku UserService，因此会等待 40 秒后超时。该上游问题记录于 [RikkaApps/Shizuku#1198](https://github.com/RikkaApps/Shizuku/issues/1198)。导致崩溃的变更已在 [RikkaApps/Shizuku-API commit 707ea66](https://github.com/RikkaApps/Shizuku-API/commit/707ea66) 中回退，但目前还没有任何官方 Shizuku 版本包含该回退。
+
+如果你的设备使用联发科芯片，并且从"服务超时"界面复制的诊断信息显示 Shizuku 版本为 `13.6.0`，则很可能受此问题影响。要确认这一点，请在超时后立即运行 `adb logcat -d -s ShizukuServiceStarter`，查找 `LoadedApk.makeApplicationInner()` 中的 `NullPointerException`。
+
+解决办法是改用 [thedjchi Shizuku 分支](https://github.com/thedjchi/Shizuku/releases)。两者包名相同（`moe.shizuku.privileged.api`）但签名密钥不同，因此请先卸载官方 Shizuku，再安装 `v13.7.0-thedjchi` 或更新版本，重启设备以清除旧的服务进程，然后重新启动 Shizuku。该分支的服务端版本未变，因此其主界面可能仍显示 13.6。
+
 ## 强制深色行为与常见问题
 
 ### 为什么应用在"系统与 DarQ 模式"下能实时切换，而在"仅 DarQ 强制深色"模式下需要重新打开？

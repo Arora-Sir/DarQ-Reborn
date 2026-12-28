@@ -44,6 +44,13 @@ class UpdateChecker(private val settings: DarqSharedPreferences) {
         private const val BASE_URL = "https://api.github.com/repos/$GITHUB_REPO/"
         private const val RELEASES_URL = "https://github.com/$GITHUB_REPO/releases"
 
+        // NOTE: A cached APK is reused only when it has the size GitHub reports and parses as DarQ, so a partial or wrong file is downloaded again.
+        internal fun isReusableApk(file: File, expectedSize: Long, packageNameOf: (File) -> String?): Boolean =
+            file.length() > 0 && (expectedSize <= 0 || file.length() == expectedSize) && packageNameOf(file) == BuildConfig.APPLICATION_ID
+
+        // NOTE: A download is written under this name and renamed only when complete.
+        internal fun partialName(assetName: String) = "$assetName.part"
+
         // NOTE: A release also carries the DarQ Probe APK, and GitHub lists assets in its own order, so the first .apk can be the probe. The updater picks the DarQ APK by name and never falls back to a probe.
         internal fun pickApkAsset(assets: List<Asset>?): Asset? {
             val apks = assets?.filter { it.name?.endsWith(".apk") == true } ?: return null
@@ -138,7 +145,8 @@ class UpdateChecker(private val settings: DarqSharedPreferences) {
                             asset.browserDownloadUrl ?: RELEASES_URL,
                             uniqueAssetName,
                             releaseUrl ?: RELEASES_URL,
-                            currentTag
+                            currentTag,
+                            asset.size?.toLong() ?: 0L
                         )
                         Log.d("DarQUpdate", "getLatestRelease: Emitting update: $updateObj")
                         this@callbackFlow.trySend(updateObj).isSuccess
@@ -162,7 +170,7 @@ class UpdateChecker(private val settings: DarqSharedPreferences) {
         val folder = File(context.cacheDir, "updates")
         Log.d("DarQUpdate", "deleteStaleCache: cache folder path = ${folder.absolutePath}, keeping currentAssetName = $currentAssetName")
         folder.listFiles()?.forEach { file ->
-            if (file.name != currentAssetName) {
+            if (file.name != currentAssetName && file.name != partialName(currentAssetName)) {
                 val deleted = file.delete()
                 Log.d("DarQUpdate", "deleteStaleCache: Deleted stale file ${file.name}: $deleted")
             } else {
@@ -199,6 +207,6 @@ class UpdateChecker(private val settings: DarqSharedPreferences) {
     }
 
     @Parcelize
-    data class Update(val name: String, val changelog: String, val timestamp: String, val assetUrl: String, val assetName: String, val releaseUrl: String, val version: String): Parcelable
+    data class Update(val name: String, val changelog: String, val timestamp: String, val assetUrl: String, val assetName: String, val releaseUrl: String, val version: String, val assetSize: Long): Parcelable
 
 }

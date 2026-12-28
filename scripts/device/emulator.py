@@ -28,7 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SDK = Path(os.environ.get("ANDROID_SDK_ROOT", Path.home() / "AppData/Local/Android/Sdk"))
 AVD_HOME = Path.home() / ".android/avd"
 JAVA_HOME = os.environ.get("JAVA_HOME", r"C:\Program Files\Eclipse Adoptium\jdk-17.0.3.7-hotspot")
-SHIZUKU_APK = Path(r"D:\Study\Learnings\Projects\Android\OpenSource-Others\Shizuku-Fork\manager\build\outputs\apk\debug\shizuku-v13.7.0-thedjchi-debug.apk")
+# NOTE: The Shizuku fork is expected next to this repository. Set SHIZUKU_APK to use another build.
+SHIZUKU_APK = Path(os.environ.get("SHIZUKU_APK", ROOT.parent / "Shizuku-Fork/manager/build/outputs/apk/debug/shizuku-v13.7.0-thedjchi-debug.apk"))
 SHIZUKU_PKG = "moe.shizuku.privileged.api"
 RELEASE_PKG = "com.mohitarora.darqreborn"
 # NOTE: Set DARQ_PKG to test a side by side build (such as com.mohitarora.darqreborn.sbs) without touching the release install.

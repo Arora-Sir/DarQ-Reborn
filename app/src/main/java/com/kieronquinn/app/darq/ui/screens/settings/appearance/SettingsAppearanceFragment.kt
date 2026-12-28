@@ -133,7 +133,7 @@ class SettingsAppearanceFragment: BaseSettingsFragment<FragmentSettingsDeveloper
             .setSingleChoiceItems(labels, currentLanguageIndex() + 1) { dialog, which ->
                 dialog.dismiss()
                 //The OS locale is not touched here, DarqActivity syncs it after it stops, so no black flash shows
-                AppLanguage.set(requireContext(), if(which == 0) "" else AppLanguage.TAGS[which - 1])
+                settings.languageTag = if(which == 0) "" else AppLanguage.TAGS[which - 1]
                 (requireActivity() as com.kieronquinn.app.darq.ui.activities.DarqActivity).applyLanguageInPlace()
             }
             .setNegativeButton(R.string.close, null)
