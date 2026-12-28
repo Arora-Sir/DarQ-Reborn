@@ -28,7 +28,7 @@ import kotlin.coroutines.resume
 class DarqServiceConnectionProvider(private val context: Context, private val settings: DarqSharedPreferences) {
 
     companion object {
-        private const val SERVICE_TIMEOUT = 40000L
+        const val SERVICE_TIMEOUT = 40000L
 
         // Every failure path below logs under this tag. Service connection failures are otherwise
         // silent. A report of a timeout provides little diagnostic value without local log entries.
