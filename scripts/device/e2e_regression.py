@@ -4,7 +4,7 @@ Installs the debug build over the existing install (same signing key, so data is
 checks, then restores the user's preferences, night mode and installed apps whatever the outcome.
 
 Usage:
-    uv run --with pillow python scripts/device/e2e_regression.py --serial 100.127.59.103:5555
+    uv run --with pillow python scripts/device/e2e_regression.py --serial <phone-ip>:5555
 
 To test a side by side build next to the release install, set DARQ_PKG to its package name, pass that build as --apk and pass an empty --final-apk.
 """
@@ -208,7 +208,7 @@ def launch_probe(dev: Device, out_dir: Path, name: str) -> tuple[float, str, boo
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--serial", default="100.127.59.103:5555")
+    parser.add_argument("--serial", required=True)
     parser.add_argument("--apk", type=Path, default=ROOT / "app/build/outputs/apk/debug/app-debug.apk")
     parser.add_argument("--probe-apk", type=Path, default=ROOT / "testing/forcedark-probe/build/outputs/apk/debug/forcedarkprobe-debug.apk")
     parser.add_argument("--final-apk", default=str(ROOT / "app/build/outputs/apk/release/app-release.apk"),

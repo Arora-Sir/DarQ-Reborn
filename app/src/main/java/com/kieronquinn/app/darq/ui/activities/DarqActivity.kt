@@ -79,7 +79,7 @@ class DarqActivity: AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        AppLanguage.adoptSystemChoice(this)
+        AppLanguage.adoptSystemChoice(this)?.let { settings.languageTag = it }
     }
 
     override fun onStop() {

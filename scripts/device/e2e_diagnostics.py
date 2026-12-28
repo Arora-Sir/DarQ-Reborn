@@ -101,15 +101,26 @@ def main() -> int:
                f"header={has_header} crash={has_crash} leaked={leaked}")
 
     # D4: the GitHub option opens the prefilled bug form in a browser
-    opened = False
+    opened = prompted = saved = False
     if preview:
+        def saved_logs():
+            return dev.sh("ls /sdcard/Download/", check=False).count("darq-reborn-log-")
+
+        before = saved_logs()
         dev.tap_text("Continue to GitHub")
+        time.sleep(2)
+        # NOTE: A log too long for the link is explained in a dialog first, and then saved to Downloads.
+        prompted = any(node.text == "Open GitHub" for node in dev.dump_ui())
+        if prompted:
+            dev.screenshot(out_dir / "d4-prompt.png")
+            dev.tap_text("Open GitHub")
         time.sleep(4)
+        saved = saved_logs() == before + 1
         log = dev.sh("logcat -d -s ActivityTaskManager:I", check=False)
         # NOTE: Android 12 and later hide the URL path in this log line, so the host and the VIEW action are the reliable parts.
         opened = BUG_URL in log or ("act=android.intent.action.VIEW dat=https://github.com" in log)
         dev.screenshot(out_dir / "d4-browser.png")
-    report.add("D4", "GitHub option opens the prefilled bug form", opened, "START intent with the bug form URL" if opened else "no START line found")
+    report.add("D4", "GitHub option opens the prefilled bug form", opened and (saved or not prompted), f"opened={opened} prompted={prompted} saved={saved}")
 
     # D5: the crash is offered only once
     dev.force_stop(PKG)
@@ -143,19 +154,19 @@ def main() -> int:
         dev.back()
     report.add("D6", "Report an issue includes the log by default", passed, detail)
 
-    # D7: Suggest a feature says no log is needed and hides the checkbox instead of greying it out
+    # D7: Feature idea says no log is needed and hides the checkbox instead of greying it out
     detail = "entry missing"
     passed = False
     if any(node.text == "Report an issue" for node in dev.dump_ui()):
         dev.tap_text("Report an issue")
         dev.wait_for_text("Include diagnostic log", timeout=20)
-        dev.tap_text("Suggest a feature")
+        dev.tap_text("Feature idea")
         dev.wait_for_text("No log needed", timeout=10)
         shown = [node.text for node in dev.dump_ui()]
         passed = "No log needed" in shown and "Include diagnostic log" not in shown
         detail = f"no-log card shown={'No log needed' in shown}, log title hidden={'Include diagnostic log' not in shown}"
         dev.back()
-    report.add("D7", "Suggest a feature shows the no-log card", passed, detail)
+    report.add("D7", "Feature idea shows the no-log card", passed, detail)
 
     path = report.write(f"DarQ diagnostics suite on {dev.serial}")
     print(f"Report: {path}")

@@ -12,6 +12,7 @@ import com.kieronquinn.app.darq.model.xposed.XposedSettings
 import com.kieronquinn.app.darq.utils.extensions.isDarkTheme
 import de.robv.android.xposed.*
 import de.robv.android.xposed.callbacks.XC_LoadPackage
+import java.util.concurrent.atomic.AtomicBoolean
 
 
 class XposedLegacy : IXposedHookLoadPackage {
@@ -28,8 +29,12 @@ class XposedLegacy : IXposedHookLoadPackage {
     private val isDarkMode: Boolean
         get() = Resources.getSystem().configuration.isDarkTheme
 
+    // NOTE: Hooks resolve settings on every property read and activity resume, so the settings state is reported once per process.
+    private val settingsReported = AtomicBoolean(false)
+
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
-        if(BuildConfig.DEBUG) Log.i(TAG, "Legacy entry loaded in ${lpparam.packageName}")
+        // NOTE: XposedBridge.log reaches the module log in LSPosed and Vector, which is where bug reporters look first.
+        XposedBridge.log("$TAG: Legacy entry loaded in ${lpparam.packageName}")
         if(lpparam.packageName == BuildConfig.APPLICATION_ID){
             setupSelfHooks(lpparam.classLoader)
         }
@@ -152,6 +157,11 @@ class XposedLegacy : IXposedHookLoadPackage {
             val appSelected = xposedPreferences.enabledApps.contains(context.packageName)
             val alwaysUseForceDark = xposedPreferences.alwaysForceDark
             Log.d(TAG, "Enabled apps ${xposedPreferences.enabledApps.joinToString(", ")}")
+            if(settingsReported.compareAndSet(false, true)) {
+                // NOTE: An unreadable file yields default values, so no app counts as selected and the hooks stay idle without any error.
+                val readable = (xposedPreferences.sharedPreferences as? XSharedPreferences)?.file?.canRead()
+                XposedBridge.log("$TAG: ${context.packageName} settingsReadable=$readable enabled=$darqEnabled selected=$appSelected alwaysForceDark=$alwaysUseForceDark scheduleBlocking=$isScheduleBlocking")
+            }
             return if(!darqEnabled || (!appSelected && !alwaysUseForceDark)){
                 XposedSettings(enabled = false, isScheduleBlocking = isScheduleBlocking).apply {
                     Log.d(TAG, "Got XposedSettings disabled for ${context.packageName}")
@@ -165,6 +175,9 @@ class XposedLegacy : IXposedHookLoadPackage {
             //Don't crash the app
             if(BuildConfig.DEBUG) {
                 Log.e(TAG, "Failed to get XposedSettings for ${context.packageName}", e)
+            }
+            if(settingsReported.compareAndSet(false, true)) {
+                XposedBridge.log("$TAG: Failed to get XposedSettings for ${context.packageName}: $e")
             }
             null
         }
