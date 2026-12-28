@@ -71,6 +71,14 @@ To resolve this, we added a **"Wait for Shizuku on boot"** setting in Advanced O
 
 Additionally, DarQ now automatically detects and reconnects to Shizuku whenever Shizuku starts or restarts in the background, so you no longer need to open the DarQ app manually to trigger it.
 
+### Why does DarQ show "Service Timeout" when Shizuku is running and permission is granted?
+
+On some MediaTek devices, official Shizuku 13.6.0 crashes in `LoadedApk.makeApplicationInner()` before DarQ's service can start. Apps that only run shell commands can still work. DarQ relies on a Shizuku UserService, so it waits 40 seconds and then times out. This is tracked upstream in [RikkaApps/Shizuku#1198](https://github.com/RikkaApps/Shizuku/issues/1198). The change behind the crash was reverted in [RikkaApps/Shizuku-API commit 707ea66](https://github.com/RikkaApps/Shizuku-API/commit/707ea66), but no official Shizuku release includes that revert yet.
+
+You are likely affected if your device uses a MediaTek chip and the diagnostics copied from the Service Timeout screen show Shizuku version `13.6.0`. To confirm, run `adb logcat -d -s ShizukuServiceStarter` right after the timeout and look for `NullPointerException` in `LoadedApk.makeApplicationInner()`.
+
+The fix is to switch to the [thedjchi Shizuku fork](https://github.com/thedjchi/Shizuku/releases). It uses the same package name (`moe.shizuku.privileged.api`) with a different signing key, so uninstall official Shizuku first, install `v13.7.0-thedjchi` or newer, reboot to clear the old server process, and start Shizuku again. The fork can still show 13.6 on its home screen because its server version is unchanged.
+
 ## Force Dark Behavior & Troubleshooting
 
 ### Why do apps switch instantly under "System & DarQ Dark Mode", but require closing and reopening under "DarQ Force Dark Only"?
@@ -210,7 +218,7 @@ Open **Appearance** and tap **Language**. Pick System default, English, Hindi, U
 
 ### What does Report an issue send?
 
-Nothing, until you tap a send option. The preview shows exactly what would be sent. Your installed apps are replaced by short codes, and coordinates and email addresses are removed. A feature request never includes a log. **Continue to GitHub** opens a prefilled form in your default browser and copies the full log so you can paste it under the form.
+Nothing, until you tap a send option. The preview shows exactly what would be sent. Your installed apps are replaced by short codes, and coordinates and email addresses are removed. A feature request never includes a log. **Continue to GitHub** opens a prefilled form in your default browser. A log too long for the form is copied and saved to Downloads. Paste it into **Relevant log output**, or attach the saved file to the **What happened?** box.
 
 ### Why are some new texts only in English?
 
