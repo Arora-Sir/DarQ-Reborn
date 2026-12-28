@@ -279,8 +279,8 @@
     <string name="appearance_tinted_icons_content">Фарбує піктограми налаштувань у колір акценту замість класичного різнокольорового набору</string>
     <string name="item_report_issue_title">Повідомити про проблему</string>
     <string name="item_report_issue_content">Повідомте про помилку з діагностичним журналом або запропонуйте функцію на GitHub</string>
-    <string name="report_issue_bug">Повідомити про помилку</string>
-    <string name="report_issue_feature">Запропонувати функцію</string>
+    <string name="report_issue_bug">Помилка</string>
+    <string name="report_issue_feature">Ідея</string>
     <string name="report_issue_include_log">Додати діагностичний журнал</string>
     <string name="report_issue_include_log_hint">Ви перегляньте його перед надсиланням. Ваші додатки та місцезнаходження видалено.</string>
     <string name="report_issue_no_log_title">Журнал не потрібен</string>
@@ -295,6 +295,10 @@
     <string name="diagnostics_report_github">Перейти до GitHub</string>
     <string name="diagnostics_report_more">Інші варіанти</string>
     <string name="diagnostics_summary_note">DarQ скопіював повний журнал. Вставте його під цим рядком.</string>
+    <string name="diagnostics_summary_note_saved">DarQ скопіював повний журнал і зберіг його в Downloads як %1$s. Вставте його під цим рядком або прикріпіть цей файл у полі What happened?</string>
+    <string name="diagnostics_form_title">Додайте журнал на GitHub</string>
+    <string name="diagnostics_form_content">Журнал задовгий, щоб заповнити його автоматично. DarQ скопіює його та збереже в Downloads. На GitHub вставте його в поле Relevant log output або прикріпіть збережений файл у полі What happened?</string>
+    <string name="diagnostics_form_open">Відкрити GitHub</string>
     <string name="diagnostics_report_close">Закрити</string>
     <string name="diagnostics_report_summary">Підсумок</string>
     <string name="diagnostics_report_last_crash">Останній збій</string>
@@ -303,6 +307,8 @@
     <string name="diagnostics_report_log_hint">Повний оброблений журнал буде додано, коли ви продовжите. Ваші додатки замінено короткими кодами, а місцезнаходження видалено.</string>
     <string name="diagnostics_report_show_log">Показати повний журнал</string>
     <string name="diagnostics_report_hide_log">Сховати повний журнал</string>
+    <string name="diagnostics_report_show_trace">Показати повністю</string>
+    <string name="diagnostics_report_hide_trace">Згорнути</string>
     <string name="report_issue_what_happened">Що сталося?</string>
     <string name="report_issue_steps">Кроки для відтворення</string>
     <string name="report_issue_problem">Що DarQ мав би робити?</string>

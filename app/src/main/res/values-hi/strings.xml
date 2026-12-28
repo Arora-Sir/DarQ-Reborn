@@ -309,8 +309,8 @@ DarQ आपकी सेटिंग का बैकअप रखता है,
     <!-- Diagnostics -->
     <string name="item_report_issue_title">समस्या बताएँ</string>
     <string name="item_report_issue_content">डायग्नोस्टिक लॉग के साथ बग बताएँ या GitHub पर कोई फ़ीचर सुझाएँ</string>
-    <string name="report_issue_bug">बग बताएँ</string>
-    <string name="report_issue_feature">फ़ीचर सुझाएँ</string>
+    <string name="report_issue_bug">बग रिपोर्ट</string>
+    <string name="report_issue_feature">फ़ीचर सुझाव</string>
     <string name="report_issue_include_log">डायग्नोस्टिक लॉग शामिल करें</string>
     <string name="report_issue_include_log_hint">आप पहले उसे देख सकते हैं। आपके ऐप्स और लोकेशन हटा दिए जाते हैं।</string>
     <string name="report_issue_no_log_title">लॉग की ज़रूरत नहीं</string>
@@ -325,6 +325,10 @@ DarQ आपकी सेटिंग का बैकअप रखता है,
     <string name="diagnostics_report_github">GitHub पर जारी रखें</string>
     <string name="diagnostics_report_more">और विकल्प</string>
     <string name="diagnostics_summary_note">पूरा लॉग DarQ ने कॉपी कर लिया है। उसे इस पंक्ति के नीचे चिपकाएँ।</string>
+    <string name="diagnostics_summary_note_saved">पूरा लॉग DarQ ने कॉपी कर लिया है और Downloads में %1$s नाम से सेव किया है। उसे इस पंक्ति के नीचे चिपकाएँ, या वह फ़ाइल What happened? में अटैच करें।</string>
+    <string name="diagnostics_form_title">GitHub पर अपना लॉग जोड़ें</string>
+    <string name="diagnostics_form_content">लॉग इतना लंबा है कि अपने आप नहीं भरा जा सकता। DarQ इसे कॉपी करता है और Downloads में सेव करता है। GitHub पर इसे Relevant log output में चिपकाएँ, या सेव की गई फ़ाइल What happened? में अटैच करें।</string>
+    <string name="diagnostics_form_open">GitHub खोलें</string>
     <string name="diagnostics_report_close">बंद करें</string>
     <string name="diagnostics_report_summary">सारांश</string>
     <string name="diagnostics_report_last_crash">आख़िरी क्रैश</string>
@@ -333,6 +337,8 @@ DarQ आपकी सेटिंग का बैकअप रखता है,
     <string name="diagnostics_report_log_hint">आगे बढ़ने पर पूरा छिपाया हुआ लॉग शामिल होता है। आपके ऐप्स की जगह छोटे कोड लगाए जाते हैं और आपकी लोकेशन हटा दी जाती है।</string>
     <string name="diagnostics_report_show_log">पूरा लॉग दिखाएँ</string>
     <string name="diagnostics_report_hide_log">पूरा लॉग छिपाएँ</string>
+    <string name="diagnostics_report_show_trace">पूरा ट्रेस दिखाएँ</string>
+    <string name="diagnostics_report_hide_trace">कम दिखाएँ</string>
     <string name="report_issue_what_happened">क्या हुआ?</string>
     <string name="report_issue_steps">समस्या दोहराने के चरण</string>
     <string name="report_issue_problem">आप DarQ से क्या करवाना चाहेंगे?</string>
