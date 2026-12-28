@@ -37,9 +37,13 @@ import kotlin.reflect.KProperty
 @SuppressLint("ApplySharedPref")
 class AppSharedPreferences(private val context: Context): DarqSharedPreferences() {
 
+    // NOTE: The language has its own store, so a change records the snapshot here, or a later restore brings the old language back.
     override var languageTag: String?
         get() = AppLanguage.tag(context)
-        set(value) = AppLanguage.set(context, value.orEmpty())
+        set(value) {
+            AppLanguage.set(context, value.orEmpty())
+            runInBackground { recordSnapshot() }
+        }
 
     override val sharedPreferences: SharedPreferences by lazy {
         val prefsFile = "${BuildConfig.APPLICATION_ID}_prefs"
