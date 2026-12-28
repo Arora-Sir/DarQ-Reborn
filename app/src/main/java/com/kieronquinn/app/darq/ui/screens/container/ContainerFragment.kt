@@ -30,7 +30,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import rikka.shizuku.Shizuku
-import kotlin.math.roundToInt
 
 private const val STATE_TITLE = "container_title"
 private const val STATE_BACK = "container_back"
@@ -86,15 +85,18 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
         val statusBarHeight = resources.getIdentifier("status_bar_height", "dimen", "android").let {
             if(it > 0) resources.getDimensionPixelSize(it) else 0
         }
-        val appBarHeight = resources.getDimension(R.dimen.app_bar_height)
+        setBarHeight(statusBarHeight)
+        binding.toolbar.updatePadding(top = statusBarHeight)
+    }
+
+    // NOTE: The app bar and its toolbar are always the same height, so no orientation or screen size gets dead space or a clipped title.
+    private fun setBarHeight(statusBarHeight: Int){
+        val barHeight = (getToolbarHeight() ?: return) + statusBarHeight + barExtra
         binding.collapsingToolbar.updateLayoutParams<AppBarLayout.LayoutParams> {
-            height = (appBarHeight + statusBarHeight + barExtra).roundToInt()
+            height = barHeight
         }
-        getToolbarHeight()?.let { toolbarHeight ->
-            binding.toolbar.updateLayoutParams<CollapsingToolbarLayout.LayoutParams> {
-                height = toolbarHeight + statusBarHeight + barExtra
-            }
-            binding.toolbar.updatePadding(top = statusBarHeight)
+        binding.toolbar.updateLayoutParams<CollapsingToolbarLayout.LayoutParams> {
+            height = barHeight
         }
     }
 
@@ -105,23 +107,15 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
             view.updatePadding(left = navigationInsets.left, right = navigationInsets.right)
             insets
         }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.collapsingToolbar){ view, insets ->
-            view.updateLayoutParams<AppBarLayout.LayoutParams> {
-                val appBarHeight = view.context.resources.getDimension(R.dimen.app_bar_height)
-                height = (appBarHeight + insets.getInsets(WindowInsetsCompat.Type.statusBars()).top + barExtra).roundToInt()
-            }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.collapsingToolbar){ _, insets ->
+            setBarHeight(insets.getInsets(WindowInsetsCompat.Type.statusBars()).top)
             insets
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar){ view, insets ->
-            getToolbarHeight()?.let {
-                val statusInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-                val overflowPadding = resources.getDimension(R.dimen.padding_8)
-                val topInset = statusInsets.top
-                view.updateLayoutParams<CollapsingToolbarLayout.LayoutParams> {
-                    height = it + topInset + barExtra
-                }
-                view.updatePadding(left = statusInsets.left, top = topInset, right = statusInsets.right + overflowPadding.toInt())
-            }
+            val statusInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+            val overflowPadding = resources.getDimension(R.dimen.padding_8)
+            setBarHeight(statusInsets.top)
+            view.updatePadding(left = statusInsets.left, top = statusInsets.top, right = statusInsets.right + overflowPadding.toInt())
             insets
         }
     }
@@ -313,14 +307,7 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
         barExtra = extra
         val statusTop = ViewCompat.getRootWindowInsets(binding.root)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top
             ?: resources.getIdentifier("status_bar_height", "dimen", "android").let { if(it > 0) resources.getDimensionPixelSize(it) else 0 }
-        binding.collapsingToolbar.updateLayoutParams<AppBarLayout.LayoutParams> {
-            height = (resources.getDimension(R.dimen.app_bar_height) + statusTop + barExtra).roundToInt()
-        }
-        getToolbarHeight()?.let { toolbarHeight ->
-            binding.toolbar.updateLayoutParams<CollapsingToolbarLayout.LayoutParams> {
-                height = toolbarHeight + statusTop + barExtra
-            }
-        }
+        setBarHeight(statusTop)
     }
 
     // NOTE: With a large system font the word would squeeze the title, so it moves under the title as the toolbar subtitle.

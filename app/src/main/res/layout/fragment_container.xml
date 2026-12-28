@@ -15,7 +15,7 @@
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsing_toolbar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/app_bar_height"
+            android:layout_height="?android:actionBarSize"
             app:titleEnabled="false"
             app:statusBarScrim="@android:color/transparent">
 
@@ -25,6 +25,7 @@
                 android:layout_height="?android:actionBarSize"
                 android:outlineProvider="none"
                 app:layout_collapseMode="pin"
+                app:buttonGravity="center_vertical"
                 app:titleTextAppearance="@style/TextAppearance.AppCompat.Title.Darq"
                 app:titleTextColor="?attr/colorOnSurface"
                 android:id="@+id/toolbar">
