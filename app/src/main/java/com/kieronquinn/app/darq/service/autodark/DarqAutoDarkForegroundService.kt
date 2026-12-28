@@ -21,7 +21,6 @@ import com.kieronquinn.app.darq.work.DarqSunriseSunsetWork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
-import org.shredzone.commons.suncalc.SunTimes
 import java.util.*
 import java.util.concurrent.TimeUnit
 
@@ -133,19 +132,12 @@ class DarqAutoDarkForegroundService: LifecycleService() {
                 else -> {
                     // Sunset/Sunrise Mode (mode 1)
                     val sunTimes = getNextTriggerTimes()
-                    val riseDate = sunTimes?.rise
-                    val setDate = sunTimes?.set
+                    val sunrise = sunTimes?.first
+                    val sunset = sunTimes?.second
                     val enableDark = if (intent?.hasExtra(KEY_ENABLE_DARK) == true) {
                         intent.getBooleanExtra(KEY_ENABLE_DARK, false)
-                    } else if (riseDate != null && setDate != null) {
-                        val now = System.currentTimeMillis()
-                        val sunrise = riseDate.time
-                        val sunset = setDate.time
-                        if (sunset < sunrise) {
-                            now >= sunset || now < sunrise
-                        } else {
-                            now >= sunset && now < sunrise
-                        }
+                    } else if (sunrise != null && sunset != null) {
+                        AutoDarkUtils.isSunScheduleDark(sunrise, sunset)
                     } else settings.autoDarkManagedEnabled
 
                     applySchedulePeriod(enableDark)
@@ -277,7 +269,7 @@ class DarqAutoDarkForegroundService: LifecycleService() {
         }
     }
 
-    private suspend fun getNextTriggerTimes(): SunTimes? = withContext(Dispatchers.IO){
+    private suspend fun getNextTriggerTimes(): Pair<Long?, Long?>? = withContext(Dispatchers.IO){
         val latLng = if(settings.useLocation){
             val service = serviceProvider.getService()
             if(service is DarqServiceConnectionProvider.ServiceResult.Success){
@@ -288,7 +280,7 @@ class DarqAutoDarkForegroundService: LifecycleService() {
                 }
             }else getTimezoneLocation() ?: return@withContext null
         }else getTimezoneLocation() ?: return@withContext null
-        SunTimes.compute().on(Calendar.getInstance()).at(latLng.latitude, latLng.longitude).execute()
+        AutoDarkUtils.sunTimes(latLng.latitude, latLng.longitude)
     }
 
     /**
@@ -365,12 +357,12 @@ class DarqAutoDarkForegroundService: LifecycleService() {
     }
 
     /**
-     *  Schedules the sunrise/sunset work for a given set of SunTimes
+     *  Schedules the sunrise/sunset work for the next sunrise and sunset
      *  This gets called every sunrise/sunset, somewhat counterintuitively, but that way it
      *  will stay at least semi-up-to-date for location changes (ie. only one sunrise/sunset would
      *  be out if the user changes timezones)
      */
-    private fun cancelAndScheduleWork(sunTimes: SunTimes){
+    private fun cancelAndScheduleWork(sunTimes: Pair<Long?, Long?>){
         workManager.cancelAllWorkByTag(DarqSunriseSunsetWork.TAG_SUNSET)
         workManager.cancelAllWorkByTag(DarqSunriseSunsetWork.TAG_SUNRISE)
 
@@ -399,8 +391,7 @@ class DarqAutoDarkForegroundService: LifecycleService() {
 
         if(settings.autoDarkTheme) {
             val now = System.currentTimeMillis()
-            val sunriseTime = sunTimes.rise?.time
-            val sunsetTime = sunTimes.set?.time
+            val (sunriseTime, sunsetTime) = sunTimes
 
             if (sunriseTime != null && sunriseTime > now) {
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {

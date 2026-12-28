@@ -2,9 +2,19 @@ package com.kieronquinn.app.darq.utils
 
 import android.content.Context
 import android.text.format.DateFormat
+import org.shredzone.commons.suncalc.SunTimes
 import java.util.Calendar
 
 object AutoDarkUtils {
+
+    /** Next sunrise and sunset after [from] in epoch milliseconds, or null where the sun does not rise or set. */
+    fun sunTimes(latitude: Double, longitude: Double, from: Calendar = Calendar.getInstance()): Pair<Long?, Long?> {
+        val times = SunTimes.compute().on(from).at(latitude, longitude).execute()
+        return times.rise?.toInstant()?.toEpochMilli() to times.set?.toInstant()?.toEpochMilli()
+    }
+
+    /** True while the next sun event is a sunrise, which means it is night now. */
+    fun isSunScheduleDark(nextSunrise: Long, nextSunset: Long): Boolean = nextSunrise < nextSunset
 
     /**
      * Evaluates whether the given [now] time falls within a custom dark schedule window defined by
