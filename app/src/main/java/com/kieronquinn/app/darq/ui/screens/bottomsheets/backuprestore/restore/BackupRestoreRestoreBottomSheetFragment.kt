@@ -9,6 +9,7 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import com.kieronquinn.app.darq.R
+import com.kieronquinn.app.darq.components.settings.RestoreGroup
 import com.kieronquinn.app.darq.databinding.FragmentBottomSheetRestoreBinding
 import com.kieronquinn.app.darq.ui.base.BaseBottomSheetFragment
 import com.kieronquinn.app.darq.ui.screens.container.ContainerSharedViewModel
@@ -34,18 +35,38 @@ class BackupRestoreRestoreBottomSheetFragment: BaseBottomSheetFragment<FragmentB
                 insets
             }
         }
+        setupChooser()
         lifecycleScope.launchWhenResumed {
-            launch {
-                viewModel.state.collect {
-                    if (it is BackupRestoreRestoreViewModel.State.Complete) {
-                        handleComplete(it.result)
-                    }
-                }
-            }
-            launch {
-                viewModel.setOutputUri(arguments.uri)
+            viewModel.state.collect {
+                //A restore that is already running after a rotation shows its progress, not the tick boxes
+                if (it !is BackupRestoreRestoreViewModel.State.Idle) showRestoring()
+                if (it is BackupRestoreRestoreViewModel.State.Complete) handleComplete(it.result)
             }
         }
+    }
+
+    private fun setupChooser() = with(binding){
+        val boxes = mapOf(
+            fragmentRestoreApps to RestoreGroup.APPS,
+            fragmentRestoreAppearance to RestoreGroup.APPEARANCE,
+            fragmentRestoreLanguage to RestoreGroup.LANGUAGE,
+            fragmentRestoreOther to RestoreGroup.OTHER
+        )
+        isCancelable = true
+        boxes.keys.forEach { box ->
+            box.setOnCheckedChangeListener { _, _ -> fragmentRestoreConfirm.isEnabled = boxes.keys.any { it.isChecked } }
+        }
+        fragmentRestoreCancel.setOnClickListener { dismiss() }
+        fragmentRestoreConfirm.setOnClickListener {
+            viewModel.setOutputUri(arguments.uri, boxes.filterKeys { it.isChecked }.values.toSet())
+        }
+    }
+
+    private fun showRestoring() = with(binding){
+        isCancelable = false
+        fragmentRestoreTitle.setText(R.string.item_backup_restore_restore_running)
+        fragmentRestoreChoose.visibility = View.GONE
+        fragmentRestoreProgress.visibility = View.VISIBLE
     }
 
     private fun handleComplete(result: BackupRestoreRestoreViewModel.Result){

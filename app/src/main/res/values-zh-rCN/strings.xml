@@ -42,6 +42,9 @@
     <string name="item_backup_restore_restore_failed">还原失败</string>
     <string name="item_backup_restore_restore_running">正在还原备份…</string>
     <string name="item_backup_restore_restore">还原</string>
+    <string name="item_backup_restore_restore_choose">选择要还原的内容</string>
+    <string name="item_backup_restore_group_apps">已选应用</string>
+    <string name="item_backup_restore_group_other">其他所有设置</string>
     <string name="item_xposed_title">Xposed 模块</string>
     <string name="item_xposed_content">更改 DarQ Xposed 模块的设置</string>
     <string name="item_xposed_aggressive_dark_title">激进的强制深色</string>

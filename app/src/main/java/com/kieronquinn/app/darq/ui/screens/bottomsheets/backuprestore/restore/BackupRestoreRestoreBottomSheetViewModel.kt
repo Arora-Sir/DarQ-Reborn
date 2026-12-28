@@ -10,6 +10,7 @@ import com.kieronquinn.app.darq.BuildConfig
 import com.kieronquinn.app.darq.R
 import com.kieronquinn.app.darq.components.navigation.Navigation
 import com.kieronquinn.app.darq.components.settings.DarqSharedPreferences
+import com.kieronquinn.app.darq.components.settings.RestoreGroup
 import com.kieronquinn.app.darq.model.settings.SettingsBackup
 import com.kieronquinn.app.darq.utils.extensions.ungzip
 import kotlinx.coroutines.Dispatchers
@@ -23,11 +24,11 @@ import kotlinx.coroutines.withContext
 abstract class BackupRestoreRestoreViewModel: ViewModel() {
 
     abstract val state: Flow<State>
-    abstract fun setOutputUri(uri: Uri)
+    abstract fun setOutputUri(uri: Uri, groups: Set<RestoreGroup>)
 
     sealed class State {
         object Idle: State()
-        data class Restore(val uri: Uri): State()
+        data class Restore(val uri: Uri, val groups: Set<RestoreGroup>): State()
         data class Complete(val result: Result, val showLocationPrompt: Boolean = false): State()
     }
 
@@ -56,17 +57,17 @@ class BackupRestoreRestoreBottomSheetViewModelImpl(private val applicationContex
     }
     override val state: Flow<State> = _state
 
-    override fun setOutputUri(uri: Uri) {
+    override fun setOutputUri(uri: Uri, groups: Set<RestoreGroup>) {
         viewModelScope.launch {
             if(_state.value is State.Idle){
-                _state.emit(State.Restore(uri))
+                _state.emit(State.Restore(uri, groups))
             }
         }
     }
 
     private suspend fun handleState(state: State): State? {
         return when(state){
-            is State.Restore -> restoreBackup(state.uri)
+            is State.Restore -> restoreBackup(state.uri, state.groups)
             is State.Complete -> {
                 navigation.navigateUpTo(R.id.settingsFragment)
                 if(state.showLocationPrompt){
@@ -78,7 +79,7 @@ class BackupRestoreRestoreBottomSheetViewModelImpl(private val applicationContex
         }
     }
 
-    private suspend fun restoreBackup(inputUri: Uri): State {
+    private suspend fun restoreBackup(inputUri: Uri, groups: Set<RestoreGroup>): State {
         val startTime = System.currentTimeMillis()
         return withContext(Dispatchers.IO){
             runCatching {
@@ -87,7 +88,7 @@ class BackupRestoreRestoreBottomSheetViewModelImpl(private val applicationContex
                 fileInput.use {
                     val unGzipped = it.readBytes().ungzip()
                     val settingsBackup = Gson().fromJson(unGzipped, SettingsBackup::class.java)
-                    val showLocationPrompt = settings.fromSettingsBackup(settingsBackup)
+                    val showLocationPrompt = settings.fromSettingsBackup(settingsBackup, groups)
                     val remainingTime = MINIMUM_SHOW_TIME - (System.currentTimeMillis() - startTime)
                     if (remainingTime > 0L) {
                         delay(remainingTime)

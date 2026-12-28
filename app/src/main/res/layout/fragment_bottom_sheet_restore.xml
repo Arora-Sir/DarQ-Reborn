@@ -1,23 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
     tools:layout_gravity="bottom">
 
     <TextView
         android:id="@+id/fragment_restore_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
         android:layout_marginTop="@dimen/padding_16"
         android:paddingTop="@dimen/padding_8"
         android:paddingBottom="@dimen/padding_8"
-        android:text="@string/item_backup_restore_restore_running"
-        android:textAppearance="@style/TextAppearance.AppCompat.Large.Darq"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:text="@string/item_backup_restore_restore_choose"
+        android:textAppearance="@style/TextAppearance.AppCompat.Large.Darq" />
+
+    <LinearLayout
+        android:id="@+id/fragment_restore_choose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/padding_16"
+        android:paddingEnd="@dimen/padding_16">
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/fragment_restore_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:checked="true"
+            android:text="@string/item_backup_restore_group_apps"
+            android:textAppearance="@style/TextAppearance.AppCompat.Medium.Darq" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/fragment_restore_appearance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:checked="true"
+            android:text="@string/item_appearance_title"
+            android:textAppearance="@style/TextAppearance.AppCompat.Medium.Darq" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/fragment_restore_language"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:checked="true"
+            android:text="@string/appearance_language_title"
+            android:textAppearance="@style/TextAppearance.AppCompat.Medium.Darq" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/fragment_restore_other"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:checked="true"
+            android:text="@string/item_backup_restore_group_other"
+            android:textAppearance="@style/TextAppearance.AppCompat.Medium.Darq" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/padding_8"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/fragment_restore_cancel"
+                style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/google_sans_text_medium"
+                android:text="@android:string/cancel"
+                android:textAllCaps="false" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/fragment_restore_confirm"
+                style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/google_sans_text_medium"
+                android:text="@string/item_backup_restore_restore"
+                android:textAllCaps="false" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/fragment_restore_progress"
@@ -25,11 +97,11 @@
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/padding_16"
         android:indeterminate="true"
+        android:visibility="gone"
         app:indicatorColor="?attr/colorPrimary"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/fragment_restore_title"
         app:trackCornerRadius="4dp"
         app:trackThickness="8dp"
-        tools:progress="50" />
+        tools:progress="50"
+        tools:visibility="visible" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

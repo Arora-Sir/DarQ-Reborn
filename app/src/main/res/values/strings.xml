@@ -78,6 +78,9 @@
     <string name="item_backup_restore_restore_failed">Restore failed</string>
     <string name="item_backup_restore_restore_running">Restoring Backup…</string>
     <string name="item_backup_restore_restore">Restore</string>
+    <string name="item_backup_restore_restore_choose">Choose what to restore</string>
+    <string name="item_backup_restore_group_apps">Selected apps</string>
+    <string name="item_backup_restore_group_other">All other settings</string>
     <string name="item_xposed_title">Xposed Module</string>
     <string name="item_xposed_content">Change settings of the DarQ Xposed module</string>
     <string name="item_xposed_aggressive_dark_title">Aggressive Force Dark</string>

@@ -78,6 +78,9 @@
     <string name="item_backup_restore_restore_failed">रीस्टोर विफल रहा</string>
     <string name="item_backup_restore_restore_running">बैकअप रीस्टोर हो रहा है…</string>
     <string name="item_backup_restore_restore">रीस्टोर</string>
+    <string name="item_backup_restore_restore_choose">चुनें कि क्या रीस्टोर करना है</string>
+    <string name="item_backup_restore_group_apps">चुने गए ऐप</string>
+    <string name="item_backup_restore_group_other">बाकी सभी सेटिंग</string>
     <string name="item_xposed_title">Xposed मॉड्यूल</string>
     <string name="item_xposed_content">DarQ Xposed मॉड्यूल की सेटिंग बदलें</string>
     <string name="item_xposed_aggressive_dark_title">आक्रामक Force Dark</string>

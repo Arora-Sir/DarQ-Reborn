@@ -210,38 +210,46 @@ abstract class DarqSharedPreferences: BaseSharedPreferences() {
     }
 
     /**
-     *  Restores from a given [SettingsBackup]
+     *  Restores the given [groups] from a [SettingsBackup]
      *  @return Whether useLocation is set, and therefore to prompt for location permission
      */
-    suspend fun fromSettingsBackup(settingsBackup: SettingsBackup): Boolean = withContext(Dispatchers.IO) {
+    suspend fun fromSettingsBackup(settingsBackup: SettingsBackup, groups: Set<RestoreGroup> = RestoreGroup.values().toSet()): Boolean = withContext(Dispatchers.IO) {
         val currentUseLocation = useLocation && autoDarkTheme
-        enabled = settingsBackup.enabled
-        autoDarkTheme = settingsBackup.autoDarkTheme
-        sendAppCloses = settingsBackup.sendAppCloses
-        oxygenForceDark = settingsBackup.oxygenForceDark
-        alwaysForceDark = settingsBackup.alwaysForceDark
-        developerOptions = settingsBackup.developerOptions
-        monetColor = settingsBackup.monetColor
-        xposedAggressiveDark = settingsBackup.xposedAggressiveDark
-        xposedInvertStatus = settingsBackup.xposedInvertStatus
-        checkForUpdates = settingsBackup.checkForUpdates
-        checkForPrereleases = settingsBackup.checkForPrereleases
-        persistentService = settingsBackup.persistentService
-        bootWaitShizuku = settingsBackup.bootWaitShizuku
-        autoDarkScheduleMode = settingsBackup.autoDarkScheduleMode
-        autoDarkTargetMode = settingsBackup.autoDarkTargetMode
-        autoDarkStartTime = settingsBackup.autoDarkStartTime
-        autoDarkEndTime = settingsBackup.autoDarkEndTime
-        enabledApps = settingsBackup.enabledApps.toTypedArray()
-        //Backups made before the theme system have no theme fields, so the current theme stays
-        settingsBackup.themeMode?.let { themeMode = it }
-        settingsBackup.themePureBlack?.let { themePureBlack = it }
-        //A backup without a lift restores at the recommended look
-        settingsBackup.themePureBlackLift?.let { themePureBlackLift = it.coerceIn(0, 100) }
-        settingsBackup.themeAccent?.let { themeAccent = it }
-        settingsBackup.themeTintedIcons?.let { themeTintedIcons = it }
-        //Backups made before the language setting leave the current language alone
-        settingsBackup.language?.let { languageTag = it }
+        if(RestoreGroup.OTHER in groups) {
+            enabled = settingsBackup.enabled
+            autoDarkTheme = settingsBackup.autoDarkTheme
+            sendAppCloses = settingsBackup.sendAppCloses
+            oxygenForceDark = settingsBackup.oxygenForceDark
+            alwaysForceDark = settingsBackup.alwaysForceDark
+            developerOptions = settingsBackup.developerOptions
+            xposedAggressiveDark = settingsBackup.xposedAggressiveDark
+            xposedInvertStatus = settingsBackup.xposedInvertStatus
+            checkForUpdates = settingsBackup.checkForUpdates
+            checkForPrereleases = settingsBackup.checkForPrereleases
+            persistentService = settingsBackup.persistentService
+            bootWaitShizuku = settingsBackup.bootWaitShizuku
+            autoDarkScheduleMode = settingsBackup.autoDarkScheduleMode
+            autoDarkTargetMode = settingsBackup.autoDarkTargetMode
+            autoDarkStartTime = settingsBackup.autoDarkStartTime
+            autoDarkEndTime = settingsBackup.autoDarkEndTime
+        }
+        if(RestoreGroup.APPS in groups) {
+            enabledApps = settingsBackup.enabledApps.toTypedArray()
+        }
+        if(RestoreGroup.APPEARANCE in groups) {
+            monetColor = settingsBackup.monetColor
+            //Backups made before the theme system have no theme fields, so the current theme stays
+            settingsBackup.themeMode?.let { themeMode = it }
+            settingsBackup.themePureBlack?.let { themePureBlack = it }
+            //A backup without a lift restores at the recommended look
+            settingsBackup.themePureBlackLift?.let { themePureBlackLift = it.coerceIn(0, 100) }
+            settingsBackup.themeAccent?.let { themeAccent = it }
+            settingsBackup.themeTintedIcons?.let { themeTintedIcons = it }
+        }
+        if(RestoreGroup.LANGUAGE in groups) {
+            //Backups made before the language setting leave the current language alone
+            settingsBackup.language?.let { languageTag = it }
+        }
         //Each write above mirrors its own key to the LibXposed remote preferences, this final pass covers a write that raced a rebind
         XposedBridge.syncAll()
         return@withContext (useLocation && autoDarkTheme) && !currentUseLocation
