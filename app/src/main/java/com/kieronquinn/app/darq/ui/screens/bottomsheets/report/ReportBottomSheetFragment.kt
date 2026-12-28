@@ -7,6 +7,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.kieronquinn.app.darq.R
@@ -31,6 +33,8 @@ class ReportBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomSheetRep
         private const val ARG_DESCRIPTION = "description"
         private const val ARG_STEPS = "steps"
         private const val PREVIEW_CHARS = 12_000
+        // NOTE: Matches android:maxLines of report_crash in the layout.
+        private const val CRASH_PREVIEW_LINES = 12
         private val SUMMARY_KEYS = listOf("App:", "Android:", "Device:", "Mode:")
         private const val SCROLL_HEIGHT_FRACTION = 0.55f
 
@@ -68,6 +72,11 @@ class ReportBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomSheetRep
                 val show = reportLog.visibility != View.VISIBLE
                 reportLog.visibility = if (show) View.VISIBLE else View.GONE
                 reportToggleLog.setText(if (show) R.string.diagnostics_report_hide_log else R.string.diagnostics_report_show_log)
+            }
+            reportToggleCrash.setOnClickListener {
+                val show = reportCrash.maxLines == CRASH_PREVIEW_LINES
+                reportCrash.maxLines = if (show) Int.MAX_VALUE else CRASH_PREVIEW_LINES
+                reportToggleCrash.setText(if (show) R.string.diagnostics_report_hide_trace else R.string.diagnostics_report_show_trace)
             }
             reportContinue.setOnClickListener {
                 val activity = activity as? AppCompatActivity ?: return@setOnClickListener
@@ -115,6 +124,9 @@ class ReportBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomSheetRep
         //A native crash or ANR has no Java trace, so the system exit record fills the crash card
         val crash = listOf(sections.lastCrash, sections.abnormalExit).filterNot { DiagnosticsLog.isEmptySection(it) }.joinToString("\n\n")
         reportCrash.text = crash.ifEmpty { none }
+        // NOTE: A long trace pushes the other cards off screen, so it starts folded and the button appears only when lines are hidden.
+        // NOTE: Showing the button before the draw keeps its layout request, which Android drops when it arrives during a layout pass.
+        reportCrash.doOnPreDraw { reportToggleCrash.isVisible = reportCrash.lineCount > CRASH_PREVIEW_LINES }
         reportHandled.text = sections.handledErrors.takeUnless { DiagnosticsLog.isEmptySection(it) } ?: none
         val log = sections.log
         //A full log is around 100 KB, which is slow to lay out in one view on older phones, so the preview keeps the newest part and says how much more is sent

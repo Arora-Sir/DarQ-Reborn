@@ -3,7 +3,7 @@
 Python helpers and suites that drive real devices and emulators over ADB to verify DarQ end to end. Run them with `uv` so Pillow is provided without a project environment.
 
 ```bash
-uv run --with pillow python scripts/device/e2e_regression.py --serial 100.127.59.103:5555 --min-idle 300
+uv run --with pillow python scripts/device/e2e_regression.py --serial <phone-ip>:5555 --min-idle 300
 ```
 
 ## Safety rules
@@ -41,7 +41,7 @@ uv run --with pillow python scripts/device/e2e_xposed.py --serial emulator-5572 
 uv run --with pillow python scripts/device/e2e_xposed.py --serial emulator-5572 --framework vector --apk app/build/outputs/apk/debug/app-debug.apk --label candidate
 ```
 
-The whole matrix (phone and tablet in parallel, then every fleet emulator one at a time, rooted ones with both the Xposed suite and plain root mode) runs with one command and writes a summary to `.e2e/<timestamp>-matrix.md`:
+The whole matrix (phone and tablet in parallel, then every fleet emulator one at a time, rooted ones with both the Xposed suite and plain root mode) runs with one command and writes a summary to `.e2e/<timestamp>-matrix.md`. The phone and tablet run only when `DARQ_PHONE_SERIAL` or `DARQ_TABLET_SERIAL` holds their adb serial:
 
 ```bash
 uv run --with pillow python scripts/device/run_matrix.py

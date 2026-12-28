@@ -94,7 +94,19 @@
 
                     <TextView
                         android:id="@+id/report_crash"
-                        style="@style/Darq.ReportCardBody" />
+                        style="@style/Darq.ReportCardBody"
+                        android:maxLines="12" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/report_toggle_crash"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="-12dp"
+                        android:fontFamily="@font/google_sans_text_medium"
+                        android:text="@string/diagnostics_report_show_trace"
+                        android:textAllCaps="false"
+                        android:visibility="gone" />
 
                 </LinearLayout>
 

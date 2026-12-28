@@ -63,12 +63,15 @@ object AppLanguage {
     private const val KEY_SYNCED = "synced"
 
     //A language picked in the Android 13 system screen is adopted. The OS value only counts as a change when it differs from what DarQ last handed over, so a choice that was not synced yet (the app was killed first) is kept.
-    fun adoptSystemChoice(context: Context) {
+    // NOTE: Returns the adopted language, or null when the stored choice stays.
+    fun adoptSystemChoice(context: Context): String? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val system = AppCompatDelegate.getApplicationLocales().toLanguageTags()
         val synced = prefs.getString(KEY_SYNCED, null) ?: system
         //An empty OS value is never adopted, because the OS can still report the old value for a moment after DarQ handed a new one over, and that would wipe the choice
-        if (system.isNotEmpty() && system != synced) prefs.edit().putString(KEY_TAG, system).putString(KEY_SYNCED, system).apply()
+        if (system.isEmpty() || system == synced) return null
+        prefs.edit().putString(KEY_TAG, system).putString(KEY_SYNCED, system).apply()
+        return system
     }
 
     fun syncToSystem(context: Context) {

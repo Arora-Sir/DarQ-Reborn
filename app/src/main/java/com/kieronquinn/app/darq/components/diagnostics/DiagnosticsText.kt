@@ -45,6 +45,10 @@ object DiagnosticsText {
     private const val SUMMARY_CHARS = 1500
     const val MAX_URL_CHARS = 8000
     const val MAX_FIELD_CHARS = 1500
+    private const val WHOLE_LOG_URL_CHARS = 6000
+
+    // NOTE: A report short enough for the link travels whole, so there is nothing to paste or attach.
+    fun carriesWholeLog(url: String, report: String) = url.length <= WHOLE_LOG_URL_CHARS && url.endsWith("&logs=" + encode(report))
 
     /**
      *  The prefilled bug form. Short fields and a log summary go in the URL. The full log goes to the clipboard because URLs have a length limit.

@@ -309,8 +309,8 @@ DarQ keeps a backup of your settings, so switching the module off and on no long
     <!-- Diagnostics -->
     <string name="item_report_issue_title">Report an issue</string>
     <string name="item_report_issue_content">Report a bug with a diagnostic log, or suggest a feature on GitHub</string>
-    <string name="report_issue_bug">Report a bug</string>
-    <string name="report_issue_feature">Suggest a feature</string>
+    <string name="report_issue_bug">Bug report</string>
+    <string name="report_issue_feature">Feature idea</string>
     <string name="report_issue_include_log">Include diagnostic log</string>
     <string name="report_issue_include_log_hint">You review it first. Your apps and location are removed.</string>
     <string name="report_issue_no_log_title">No log needed</string>
@@ -325,6 +325,10 @@ DarQ keeps a backup of your settings, so switching the module off and on no long
     <string name="diagnostics_report_github">Continue to GitHub</string>
     <string name="diagnostics_report_more">More options</string>
     <string name="diagnostics_summary_note">The full log was copied by DarQ. Paste it below this line.</string>
+    <string name="diagnostics_summary_note_saved">The full log was copied by DarQ and saved to Downloads as %1$s. Paste it below this line, or attach that file under What happened?</string>
+    <string name="diagnostics_form_title">Add your log on GitHub</string>
+    <string name="diagnostics_form_content">The log is too long to fill in for you. DarQ copies it and saves it to Downloads. On GitHub, paste it into Relevant log output, or attach the saved file under What happened?</string>
+    <string name="diagnostics_form_open">Open GitHub</string>
     <string name="diagnostics_report_close">Close</string>
     <string name="diagnostics_report_summary">Summary</string>
     <string name="diagnostics_report_last_crash">Last crash</string>
@@ -333,6 +337,8 @@ DarQ keeps a backup of your settings, so switching the module off and on no long
     <string name="diagnostics_report_log_hint">The full redacted log is included when you continue. Your apps are replaced by short codes and your location is removed.</string>
     <string name="diagnostics_report_show_log">Show full log</string>
     <string name="diagnostics_report_hide_log">Hide full log</string>
+    <string name="diagnostics_report_show_trace">Show full trace</string>
+    <string name="diagnostics_report_hide_trace">Show less</string>
     <string name="report_issue_what_happened">What happened?</string>
     <string name="report_issue_steps">Steps to reproduce</string>
     <string name="report_issue_problem">What would you like DarQ to do?</string>

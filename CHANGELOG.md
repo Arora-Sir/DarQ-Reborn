@@ -2,6 +2,23 @@
 
 All notable changes to DarQ Reborn are listed here. Versions follow the GitHub releases at https://github.com/Arora-Sir/DarQ-Reborn/releases.
 
+## 3.2.1
+
+### Fixed
+* The app picker fills in an empty or incomplete app list after an app list permission is granted, including a list saved by 3.2.0.
+* Always use Force Dark stays applied while switching apps.
+* The updater picks the DarQ APK by name, never the DarQ Probe, and downloads a cut off update again.
+* The status line shows Not connected only after the service connection gives up.
+* A language change is kept in the settings snapshot, so a restore does not bring the old language back.
+* Report an issue no longer cuts off its buttons or field labels at large font sizes. The buttons are now Bug report and Feature idea.
+
+### Changed
+* A report log too long for the link is saved to Downloads as well as copied, after a prompt that explains how to add it on GitHub. A short log is filled into the form.
+* A long crash trace in the report sheet starts folded with Show full trace.
+* The Xposed module log records that the hook loaded and whether it could read the settings.
+* The FAQ covers dark status bar icons, the Xposed module scope and Service Timeout on MediaTek phones with Shizuku 13.6.0.
+* Updated libraries.
+
 ## 3.2.0
 
 ### Added

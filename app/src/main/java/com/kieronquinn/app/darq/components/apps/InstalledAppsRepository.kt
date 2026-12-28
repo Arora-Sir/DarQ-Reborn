@@ -28,8 +28,9 @@ import java.util.Locale
 
 // NOTE: Keeps the installed app list for the app picker, so the picker shows it instantly instead of rescanning every time it opens.
 // NOTE: The list lives in memory for the process and in files/app_list_cache.json across restarts.
-// NOTE: Each refresh asks PackageManager.getChangedPackages for what changed since the stored sequence number and updates only those apps.
-// NOTE: A reboot (sequence numbers restart), a language change (labels change) or a missing cache falls back to one full scan in the background.
+// NOTE: Each refresh loads labels only for apps that PackageManager.getChangedPackages reports or that are missing from the list.
+// NOTE: Each refresh also compares the visible packages with the list, because an app list permission changes them without any package change.
+// NOTE: A reboot (sequence numbers restart), a language change (labels change), a missing cache or an empty cache falls back to one full scan in the background.
 class InstalledAppsRepository(private val context: Context) {
 
     data class App(val packageName: String, val label: String, val launchable: Boolean)
@@ -88,13 +89,17 @@ class InstalledAppsRepository(private val context: Context) {
      */
     fun refresh() {
         scope.launch {
-            refreshLock.withLock {
-                if (_apps.value == null) readCache()?.let { _apps.value = sortApps(it) }
-                try {
-                    update()
-                } catch (e: Exception) {
-                    Log.e(TAG, "App list refresh failed", e)
-                }
+            refreshNow()
+        }
+    }
+
+    internal suspend fun refreshNow() {
+        refreshLock.withLock {
+            if (_apps.value == null) readCache()?.let { _apps.value = sortApps(it) }
+            try {
+                update()
+            } catch (e: Exception) {
+                Log.e(TAG, "App list refresh failed", e)
             }
         }
     }
@@ -103,13 +108,18 @@ class InstalledAppsRepository(private val context: Context) {
         val cached = _apps.value
         val currentBoot = currentBootCount()
         val currentLocale = Locale.getDefault().toLanguageTag()
-        val changes = if (cached != null && currentBoot == bootCount && currentLocale == locale) {
+        val changes = if (!cached.isNullOrEmpty() && currentBoot == bootCount && currentLocale == locale) {
             packageManager.getChangedPackages(sequenceNumber)
         } else null
-        val updated = when {
-            cached == null || (changes == null && (currentBoot != bootCount || currentLocale != locale)) -> fullScan(showProgress = cached == null)
-            changes == null -> return
-            else -> applyChanges(cached, changes.packageNames)
+        val updated = if (cached.isNullOrEmpty() || currentBoot != bootCount || currentLocale != locale) {
+            fullScan(showProgress = cached.isNullOrEmpty())
+        } else {
+            applyChanges(cached, changes?.packageNames.orEmpty()) ?: return
+        }
+        // NOTE: OEM app list permissions such as Samsung GET_APP_LIST can yield an empty list before grant, so empty results stay in memory and are never cached on disk.
+        if (updated.isEmpty()) {
+            _apps.value = updated
+            return
         }
         sequenceNumber = changes?.sequenceNumber ?: currentSequence()
         bootCount = currentBoot
@@ -120,7 +130,7 @@ class InstalledAppsRepository(private val context: Context) {
 
     private suspend fun fullScan(showProgress: Boolean): List<App> = kotlinx.coroutines.coroutineScope {
         val launchable = launchablePackages()
-        val installed = packageManager.getInstalledApplications(0).filter { it.packageName != BuildConfig.APPLICATION_ID }
+        val installed = installedApplications()
         val result = ArrayList<App>(installed.size)
         if (showProgress) _scanProgress.value = Pair(0, installed.size)
         installed.chunked(LABEL_BATCH).forEach { batch ->
@@ -131,20 +141,20 @@ class InstalledAppsRepository(private val context: Context) {
         result
     }
 
-    private fun applyChanges(cached: List<App>, changed: List<String>): List<App> {
-        if (changed.isEmpty()) return cached
-        val byPackage = cached.associateBy { it.packageName }.toMutableMap()
-        val launchable = launchablePackages()
-        changed.filter { it != BuildConfig.APPLICATION_ID }.forEach { pkg ->
-            val info = try {
-                packageManager.getApplicationInfo(pkg, 0)
-            } catch (e: PackageManager.NameNotFoundException) {
-                null
-            }
-            if (info == null) byPackage.remove(pkg) else byPackage[pkg] = toApp(info, launchable)
+    // NOTE: Returns null when nothing changed, so an unchanged list is not written to disk again.
+    private fun applyChanges(cached: List<App>, changed: List<String>): List<App>? {
+        val installed = installedApplications()
+        val byPackage = cached.associateBy { it.packageName }
+        if (changed.isEmpty() && installed.size == byPackage.size && installed.all { it.packageName in byPackage }) return null
+        val outdated = changed.toSet()
+        val launchable by lazy { launchablePackages() }
+        return installed.map { info ->
+            byPackage[info.packageName]?.takeUnless { info.packageName in outdated } ?: toApp(info, launchable)
         }
-        return byPackage.values.toList()
     }
+
+    private fun installedApplications() =
+        packageManager.getInstalledApplications(0).filter { it.packageName != BuildConfig.APPLICATION_ID }
 
     private fun toApp(info: ApplicationInfo, launchable: Set<String>) =
         App(info.packageName, info.loadLabel(packageManager).toString(), info.packageName in launchable)
@@ -164,13 +174,15 @@ class InstalledAppsRepository(private val context: Context) {
         if (!cacheFile.baseFile.exists()) null else {
             val json = JSONObject(String(cacheFile.readFully(), Charsets.UTF_8))
             if (json.optInt("version") != CACHE_VERSION) null else {
-                sequenceNumber = json.optInt("sequence")
-                bootCount = json.optInt("boot", -1)
-                locale = json.optString("locale")
                 val array = json.getJSONArray("apps")
-                (0 until array.length()).map {
-                    val app = array.getJSONObject(it)
-                    App(app.getString("p"), app.getString("l"), app.optBoolean("x"))
+                if (array.length() == 0) null else {
+                    sequenceNumber = json.optInt("sequence")
+                    bootCount = json.optInt("boot", -1)
+                    locale = json.optString("locale")
+                    (0 until array.length()).map {
+                        val app = array.getJSONObject(it)
+                        App(app.getString("p"), app.getString("l"), app.optBoolean("x"))
+                    }
                 }
             }
         }
