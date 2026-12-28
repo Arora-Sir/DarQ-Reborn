@@ -1,6 +1,7 @@
 package com.kieronquinn.app.darq.utils
 
 import android.content.Context
+import android.icu.util.TimeZone as IcuTimeZone
 import com.kieronquinn.app.darq.model.location.LatLng
 import java.util.*
 import kotlin.math.abs
@@ -13,7 +14,11 @@ class TimeZoneUtils {
         fun getLatLngForTimezone(context: Context, timeZone: TimeZone): LatLng? {
             val assets = context.assets
             val zoneTab = assets.open("zone.tab").bufferedReader().use { it.readText() }
-            val lines = zoneTab.split("\n")
+            //lines() also strips the CR of a Windows checkout
+            val lines = zoneTab.lines()
+            //zone.tab lists each zone under one name, so fall back to the other names Android knows for the device zone
+            val listedNames = lines.filterNot { it.startsWith("#") }.mapNotNull { it.split("\t").getOrNull(2) }.toSet()
+            val zoneName = equivalentNames(timeZone.id).firstOrNull { it in listedNames } ?: return null
             for(line in lines){
                 if(line.startsWith("#")) continue
 
@@ -22,7 +27,7 @@ class TimeZoneUtils {
 
                 val cityName = columns[2]
 
-                if(timeZone.id == cityName) {
+                if(zoneName == cityName) {
 
                     val dddmmssCoords = columns[1].substring(0)
                     val dddmmssCoordsIndent = columns[1].substring(1)
@@ -79,5 +84,8 @@ class TimeZoneUtils {
 
             return null
         }
+
+        private fun equivalentNames(id: String): Sequence<String> =
+            sequenceOf(id) + (0 until IcuTimeZone.countEquivalentIDs(id)).asSequence().map { IcuTimeZone.getEquivalentID(id, it) }
     }
 }
