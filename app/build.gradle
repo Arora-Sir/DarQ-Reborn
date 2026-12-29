@@ -5,7 +5,7 @@ plugins {
     id 'com.google.android.gms.oss-licenses-plugin'
 }
 
-def tagName = '3.2.1'
+def tagName = '3.3.0'
 
 android {
     namespace 'com.kieronquinn.app.darq'
@@ -14,7 +14,7 @@ android {
         applicationId "com.mohitarora.darqreborn"
         minSdk 29
         targetSdk 34
-        versionCode 327
+        versionCode 328
         versionName tagName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TAG_NAME", "\"${tagName}\"")

@@ -2,6 +2,28 @@
 
 All notable changes to DarQ Reborn are listed here. Versions follow the GitHub releases at https://github.com/Arora-Sir/DarQ-Reborn/releases.
 
+## 3.3.0
+
+### Added
+* Choose what to restore from a backup: selected apps, appearance, language and all other settings.
+
+### Fixed
+* Sunset to Sunrise auto dark mode no longer turns dark in daytime and light at night.
+* Sunset to Sunrise mode finds the location for old time zone names such as Asia/Calcutta.
+* Changing the accent color, Pure black or Tinted icons no longer flashes a black screen.
+* The title, service status and menu button line up in portrait and landscape.
+* In the app picker, a ticked app stays where it is until the picker is opened again.
+* Fix Status Bar Inversion in Xposed mode also covers apps that set dark icons through the insets controller.
+* In the light theme, the status bar icons stay readable while a bottom sheet is open.
+* With the keyboard open, the Report sheet keeps the field and its buttons on screen.
+* Switching between Sunset to Sunrise and the Custom schedule removes the alarms of the old schedule.
+
+### Changed
+* Bottom sheets use the Material container color and rounder corners, and wide screens show the accent colors in one row.
+* Filled the missing Ukrainian and Simplified Chinese strings, machine translated.
+* Updated libraries, including libsu 6.0.0 for root mode, LibXposed 102 and commons-suncalc 3.11.
+* Build moved to Android Gradle plugin 9.5, Gradle 9.6 and compileSdk 37.
+
 ## 3.2.1
 
 ### Fixed
