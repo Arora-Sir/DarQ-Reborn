@@ -14,7 +14,7 @@
 
     <dimen name="shared_axis_x_slide_distance">96dp</dimen>
 
-    <dimen name="bottom_sheet_corner_radius">16dp</dimen>
+    <dimen name="bottom_sheet_corner_radius">24dp</dimen>
     <dimen name="snackbar_max_height">72dp</dimen>
 
     <!-- Grouped settings sections -->

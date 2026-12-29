@@ -23,7 +23,7 @@ object ThemeColors {
         MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainer, Color.DKGRAY)
 
     fun getSheetColor(context: Context): Int =
-        MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerLow, Color.DKGRAY)
+        MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainer, Color.DKGRAY)
 
     fun getOnSurfaceColor(context: Context): Int =
         MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE)

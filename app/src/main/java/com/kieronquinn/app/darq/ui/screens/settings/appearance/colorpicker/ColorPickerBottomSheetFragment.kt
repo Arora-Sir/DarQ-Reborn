@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.GridLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.kieronquinn.app.darq.R
 import com.kieronquinn.app.darq.components.settings.DarqSharedPreferences
 import com.kieronquinn.app.darq.components.theme.ThemeManager
@@ -27,6 +28,7 @@ class ColorPickerBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomShe
 
     companion object {
         private const val SPAN_COUNT = 5
+        private const val ONE_ROW_WIDTH_DP = 800
         private const val STATE_ACCENT = "accent"
         private const val STATE_CUSTOM = "custom"
         private const val LOW_CONTRAST = 3.0
@@ -67,7 +69,10 @@ class ColorPickerBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomShe
             root.backgroundTintList = ColorStateList.valueOf(themeColors.getSheetColor(requireContext()))
             val picker = ColorPickerAdapter(requireContext(), options, ::isSelected, ::onPicked)
             adapter = picker
-            colorPickerList.layoutManager = GridLayoutManager(requireContext(), SPAN_COUNT)
+            //Widen the sheet past the Material default so ten named tiles fit in one row
+            val wide = resources.configuration.screenWidthDp >= ONE_ROW_WIDTH_DP
+            if(wide) (dialog as? BottomSheetDialog)?.behavior?.maxWidth = (ONE_ROW_WIDTH_DP * resources.displayMetrics.density).toInt()
+            colorPickerList.layoutManager = GridLayoutManager(requireContext(), if(wide) options.size else SPAN_COUNT)
             colorPickerList.adapter = picker
             colorPickerList.background?.mutate()?.let { DrawableCompat.setTint(it, themeColors.getBackgroundColorSecondary(requireContext())) }
             val accent = themeColors.getAccentColor(requireContext())
@@ -78,7 +83,7 @@ class ColorPickerBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomShe
         updatePreview()
     }
 
-    // NOTE: Nine tiles in order, the wallpaper accent, the seven presets and one Custom tile that shows the current custom color and opens the picker.
+    // NOTE: The tiles are the wallpaper accent, every preset and one Custom tile that shows the current custom color and opens the picker.
     // NOTE: Nothing is repeated, so the custom picker never shows the presets again.
     private fun buildOptions(): List<AccentOption> {
         val context = requireContext()
