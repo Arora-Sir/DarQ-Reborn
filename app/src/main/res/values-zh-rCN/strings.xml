@@ -3,21 +3,21 @@
     <string name="app_name">DarQ Reborn</string>
     <string name="xposed_desc">避免应用禁用强制深色模式</string>
     <string name="item_switch_main_title">启用 DarQ</string>
-    <string name="item_switch_main_subtitle">QarQ 仅在系统使用深色模式时工作</string>
+    <string name="item_switch_main_subtitle">DarQ 仅在系统使用深色模式时工作</string>
     <string name="item_switch_main_subtitle_off">DarQ 需要启用系统深色模式后才能工作</string>
     <string name="item_whitelist_title">强制深色应用</string>
     <string name="item_whitelist_content">选择启用强制深色的应用</string>
     <string name="item_header_options">选项</string>
     <string name="item_oxygen_force_title">氧 OS 的强制深色</string>
     <string name="item_oxygen_force_content">启用氧 OS 的“全域”强制深色（适用于大多数软件）</string>
-    <string name="item_day_night_auto_title">智能深色主题</string>
-    <string name="item_day_night_auto_content">自动在日落日出时开关深色模式</string>
+    <string name="item_day_night_auto_title">自动深色主题</string>
+    <string name="item_day_night_auto_content">按时间表自动开关深色主题</string>
     <string name="item_advanced_options_title">高级选项</string>
     <string name="item_advanced_options_content">更改总是使用强制深色和软件切换的设置</string>
     <string name="item_always_use_force_dark_title">总是使用强制深色</string>
     <string name="item_always_use_force_dark_content">忽略强制深色应用列表，并且为所有应用<b>一直启用</b>强制深色。</string>
     <string name="item_send_app_closes_title">监听应用关闭</string>
-    <string name="item_send_app_closes_content">当强制深色列表中的应用关闭时禁用强制深色。这会导致在应用间切换时强制深色不能被立即应用。</string>
+    <string name="item_send_app_closes_content">当强制深色列表中的应用关闭时禁用强制深色。这会导致在应用间切换时，强制深色更容易来不及应用。</string>
     <string name="item_check_for_updates_title">启动时检查更新</string>
     <string name="item_check_for_updates_content">打开应用时自动检查新版本，并提示直接安装。</string>
     <string name="item_header_about">关于</string>
@@ -33,7 +33,7 @@
     <string name="item_developer_options_service_info_not_connected">未连接</string>
     <string name="item_developer_options_service_info_connected">已连接，服务类型为 %1s</string>
     <string name="item_backup_restore_title">备份与还原</string>
-    <string name="item_backup_restore_content">保存和还原您在设备或云端存储的 DarQ 配置</string>
+    <string name="item_backup_restore_content">将 DarQ 配置保存到设备或云端，并可随时还原</string>
     <string name="item_backup_restore_backup">备份</string>
     <string name="item_backup_restore_backup_creating">创建备份中…</string>
     <string name="item_backup_restore_backup_success">已备份</string>
@@ -50,7 +50,7 @@
     <string name="item_xposed_aggressive_dark_title">激进的强制深色</string>
     <string name="item_xposed_invert_status_bar_fix_title">修复状态栏反色</string>
     <string name="item_xposed_aggressive_dark_content">当开启深色模式时，覆盖应用转为亮色的行为。这可能会在一些软件中出现颜色上的问题。</string>
-    <string name="item_xposed_invert_status_bar_fix_content">尝试在一些强制深色应用中禁用装谈来反色，修复黑底黑图标。</string>
+    <string name="item_xposed_invert_status_bar_fix_content">尝试在强制深色应用中禁用状态栏反色，修复深色背景上的深色图标。</string>
     <string name="item_xposed_info_title">Xposed 注意事项</string>
     <string name="loading_service_connect">正在连接服务…</string>
     <string name="snackbar_syncing_text">正在将更改同步至服务…</string>
@@ -96,7 +96,7 @@
     <string name="dialog_location_permission_text">允许 <b>DarQ</b> 使用您的定位来获取日出日落时间吗？</string>
     <string name="dialog_location_permission_use_location">使用定位</string>
     <string name="dialog_location_permission_use_timezone">使用时区 \n<small>（精准度低）</small></string>
-    <string name="chip_twitter">在 Twitter 上关注作者</string>
+    <string name="chip_twitter">X</string>
     <string name="chip_github">GitHub</string>
     <string name="menu_open_source_libraries">开源库</string>
     <string name="bottom_sheet_update_available_title">更新可用</string>
@@ -113,7 +113,7 @@
     <string name="item_advanced_group_behaviour_title">应用行为</string>
     <string name="donation_dialog_upi_title">使用 UPI 支付</string>
     <string name="donation_dialog_upi_summary">使用 Google Pay, PhonePe, Paytm, BHIM 等支付（印度）</string>
-    <string name="donation_dialog_global_title">PayPal / Ko-fi</string>
+    <string name="donation_dialog_global_title">PayPal</string>
     <string name="donation_dialog_global_summary">使用全球借记卡/信用卡或 PayPal 支付</string>
 
     <!-- 3.2.0, machine translated -->

@@ -30,9 +30,9 @@
     <string name="item_auto_dark_mode_custom_content">अपने चुने हुए शुरू और खत्म होने के समय के अनुसार डार्क मोड चालू करें</string>
     <string name="item_auto_dark_mode_system_title">सिस्टम थीम का पालन करें</string>
     <string name="item_auto_dark_mode_system_content">आपके फ़ोन की डार्क थीम सेटिंग को लाइव दोहराएँ, आपके बदलते ही DarQ भी बदल जाता है</string>
-    <string name="auto_dark_persistent_service_auto_enabled">सिस्टम थीम का पालन करें तुरंत अपडेट हो सके, इसलिए पर्सिस्टेंट बैकग्राउंड सर्विस चालू कर दी गई</string>
+    <string name="auto_dark_persistent_service_auto_enabled">\"सिस्टम थीम का पालन करें\" तुरंत अपडेट हो सके, इसलिए पर्सिस्टेंट बैकग्राउंड सर्विस चालू कर दी गई</string>
     <string name="dialog_disable_persistent_service_title">पर्सिस्टेंट सर्विस बंद करें?</string>
-    <string name="dialog_disable_persistent_service_message">सिस्टम थीम का पालन करें को तुरंत अपडेट होने के लिए पर्सिस्टेंट सर्विस चाहिए। इसे बंद करने पर DarQ सिस्टम थीम के साथ केवल ऐप खुलने या डिवाइस रीबूट होने पर ही सिंक होगा।</string>
+    <string name="dialog_disable_persistent_service_message">\"सिस्टम थीम का पालन करें\" को तुरंत अपडेट होने के लिए पर्सिस्टेंट सर्विस चाहिए। इसे बंद करने पर DarQ सिस्टम थीम के साथ केवल ऐप खुलने या डिवाइस रीबूट होने पर ही सिंक होगा।</string>
     <string name="dialog_disable_persistent_service_confirm">फिर भी बंद करें</string>
     <string name="item_auto_dark_header_sunset_options">सूर्यास्त और सूर्योदय विकल्प</string>
     <string name="item_auto_dark_header_custom_options">कस्टम समय विकल्प</string>
@@ -53,7 +53,7 @@
     <string name="item_persistent_service_title">सर्विस को बैकग्राउंड में चालू रखें</string>
     <string name="item_persistent_service_content">कम प्राथमिकता वाली फ़ोरग्राउंड सर्विस चलाता है ताकि OS, DarQ और Shizuku को बंद न कर दे। OxygenOS, ColorOS और HyperOS के लिए बहुत अनुशंसित।</string>
     <string name="item_persistent_notification_settings_title">नोटिफ़िकेशन प्रबंधित करें</string>
-    <string name="item_persistent_notification_settings_content">सिस्टम सेटिंग में बैकग्राउंड सर्विस का स्थायी नोटिफ़िकेशन छोटा या छिपाने के लिए टैप करें।</string>
+    <string name="item_persistent_notification_settings_content">सिस्टम सेटिंग में बैकग्राउंड सर्विस का स्थायी नोटिफ़िकेशन छोटा करने या छिपाने के लिए टैप करें।</string>
     <string name="persistent_foreground_service_notification_title">DarQ बैकग्राउंड सर्विस</string>
     <string name="persistent_foreground_service_notification_content">डार्क मोड लगाने के लिए चालू ऐप्स पर नज़र रखी जा रही है।</string>
     <string name="item_header_about">जानकारी</string>
@@ -324,7 +324,7 @@ DarQ आपकी सेटिंग का बैकअप रखता है,
     <string name="diagnostics_crash_review">रिपोर्ट देखें</string>
     <string name="diagnostics_crash_not_now">अभी नहीं</string>
     <string name="diagnostics_report_title">DarQ डायग्नोस्टिक लॉग</string>
-    <string name="diagnostics_preview_trimmed">[लॉग की %1$d और वर्ण-पंक्तियाँ, उसी तरह छिपाई हुई, आगे बढ़ने पर शामिल की जाती हैं]</string>
+    <string name="diagnostics_preview_trimmed">[आगे बढ़ने पर लॉग की पंक्तियों के %1$d और कैरेक्टर भी शामिल किए जाएँगे, निजी जानकारी उसी तरह हटाकर]</string>
     <string name="diagnostics_report_github">GitHub पर जारी रखें</string>
     <string name="diagnostics_report_more">और विकल्प</string>
     <string name="diagnostics_summary_note">पूरा लॉग DarQ ने कॉपी कर लिया है। उसे इस पंक्ति के नीचे चिपकाएँ।</string>
@@ -337,7 +337,7 @@ DarQ आपकी सेटिंग का बैकअप रखता है,
     <string name="diagnostics_report_last_crash">आख़िरी क्रैश</string>
     <string name="diagnostics_report_handled">संभाली गई त्रुटियाँ</string>
     <string name="diagnostics_report_none">कोई नहीं</string>
-    <string name="diagnostics_report_log_hint">आगे बढ़ने पर पूरा छिपाया हुआ लॉग शामिल होता है। आपके ऐप्स की जगह छोटे कोड लगाए जाते हैं और आपकी लोकेशन हटा दी जाती है।</string>
+    <string name="diagnostics_report_log_hint">आगे बढ़ने पर पूरा लॉग निजी जानकारी हटाकर शामिल किया जाता है। आपके ऐप्स की जगह छोटे कोड लगाए जाते हैं और आपकी लोकेशन हटा दी जाती है।</string>
     <string name="diagnostics_report_show_log">पूरा लॉग दिखाएँ</string>
     <string name="diagnostics_report_hide_log">पूरा लॉग छिपाएँ</string>
     <string name="diagnostics_report_show_trace">पूरा ट्रेस दिखाएँ</string>
