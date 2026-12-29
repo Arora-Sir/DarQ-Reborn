@@ -2,9 +2,11 @@ package com.darq.forcedarkprobe;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -47,6 +49,11 @@ public class ProbeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // NOTE: Ask for dark status bar icons through the insets controller, so a device check can tell whether DarQ clears that path.
+        if (getIntent().getBooleanExtra("insetsLight", false) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().getInsetsController().setSystemBarsAppearance(
+                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+        }
         Log.i(TAG, getClass().getSimpleName() + " resumed forceDarkProp=" + readForceDarkProp()
                 + " nightMode=" + (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK));
     }

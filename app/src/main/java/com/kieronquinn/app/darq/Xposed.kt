@@ -11,6 +11,7 @@ import com.kieronquinn.app.darq.model.xposed.ForceDarkMapping
 import com.kieronquinn.app.darq.model.xposed.XposedPrefKeys
 import com.kieronquinn.app.darq.model.xposed.XposedRules
 import com.kieronquinn.app.darq.model.xposed.XposedSettings
+import com.kieronquinn.app.darq.utils.clearLightStatusBar
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
@@ -115,7 +116,7 @@ class Xposed : XposedModule() {
                 cachedSettings = null
                 val settings = settings()
                 if (settings.isActive && settings.invertStatus == true && isSystemDark) {
-                    (chain.thisObject as? Activity)?.clearLightStatusBar()
+                    (chain.thisObject as? Activity)?.window?.clearLightStatusBar()
                 }
                 result
             }
@@ -164,15 +165,6 @@ class Xposed : XposedModule() {
             block()
         } catch (t: Throwable) {
             log(Log.WARN, TAG, "Skipped hook $name in $targetPackage", t)
-        }
-    }
-
-    // Matches the legacy module, which cleared the flag through systemUiVisibility so the app's own flag handling keeps working.
-    @Suppress("DEPRECATION")
-    private fun Activity.clearLightStatusBar() {
-        val decorView = window?.decorView ?: return
-        decorView.post {
-            decorView.systemUiVisibility = decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
         }
     }
 

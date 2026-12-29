@@ -9,6 +9,7 @@ import android.view.View
 import com.kieronquinn.app.darq.components.settings.XposedSharedPreferences
 import com.kieronquinn.app.darq.model.xposed.ForceDarkMapping
 import com.kieronquinn.app.darq.model.xposed.XposedSettings
+import com.kieronquinn.app.darq.utils.clearLightStatusBar
 import com.kieronquinn.app.darq.utils.extensions.isDarkTheme
 import de.robv.android.xposed.*
 import de.robv.android.xposed.callbacks.XC_LoadPackage
@@ -86,14 +87,7 @@ class XposedLegacy : IXposedHookLoadPackage {
                 val settings = getXposedSettings(context)
                 if(settings?.enabled == true && !settings.isScheduleBlocking && settings.invertStatus == true){
                     val activity = param.thisObject as? Activity ?: return
-                    if(isDarkMode) {
-                        activity.window.decorView.run {
-                            post {
-                                systemUiVisibility =
-                                    systemUiVisibility.and(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv())
-                            }
-                        }
-                    }
+                    if(isDarkMode) activity.window?.clearLightStatusBar()
                 }
             }
         })
