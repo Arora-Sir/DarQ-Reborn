@@ -67,6 +67,28 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
+    <!-- NOTE: The list and the title of the open screen are shown only in the two pane layout of tablets. -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/list_pane"
+        android:layout_width="360dp"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior" />
+
+    <TextView
+        android:id="@+id/detail_title"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/detail_title_height"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:paddingStart="@dimen/padding_16"
+        android:paddingEnd="@dimen/padding_16"
+        android:textAppearance="@style/TextAppearance.AppCompat.Title.Darq"
+        android:textColor="?attr/colorOnSurface"
+        android:visibility="gone"
+        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior" />
+
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
         android:name="androidx.navigation.fragment.NavHostFragment"

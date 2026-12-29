@@ -1,5 +1,6 @@
 package com.kieronquinn.app.darq.ui.screens.settings
 
+import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -160,6 +161,50 @@ class SettingsFragment : BaseSettingsFragment<FragmentSettingsBinding>(FragmentS
         setupDeveloperOptions()
         setupXposedState()
         setupRestoreListener()
+        setupListPane()
+    }
+
+    // NOTE: In two panes the open screen changes settings while this list stays on screen, so the list follows the saved values.
+    private val savedValuesListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        view?.post { refreshRows() }
+    }
+
+    private fun setupListPane() {
+        val container = parentFragment as? ContainerFragment ?: return
+        container.openDestinationId?.let(::showSelected)
+        settings.sharedPreferences.registerOnSharedPreferenceChangeListener(savedValuesListener)
+    }
+
+    override fun onDestroyView() {
+        if(parentFragment is ContainerFragment) settings.sharedPreferences.unregisterOnSharedPreferenceChangeListener(savedValuesListener)
+        super.onDestroyView()
+    }
+
+    /** Highlights the row of the screen that is open beside this list. */
+    fun showSelected(destinationId: Int) {
+        adapter.selectedIcon = when(destinationId){
+            R.id.settingsAppPickerFragment -> R.drawable.ic_app_whitelist_round
+            R.id.settingsAutoDarkFragment -> R.drawable.ic_day_night_auto_round
+            R.id.settingsAdvancedFragment -> R.drawable.ic_advanced_round
+            R.id.settingsAppearanceFragment -> R.drawable.ic_appearance_round
+            R.id.xposedSettingsFragment -> R.drawable.ic_xposed_round
+            R.id.settingsDeveloperOptionsFragment -> R.drawable.ic_developer_options_round
+            R.id.settingsFaqFragment -> R.drawable.ic_faq_round
+            else -> return
+        }
+    }
+
+    private var developerRowShown: Boolean? = null
+
+    private fun refreshRows() {
+        if(view == null) return
+        updateMainSwitch()
+        refreshWhitelistRow()
+        //The developer row comes and goes with a switch on the screen beside the list
+        if(developerRowShown != settings.developerOptions){
+            developerRowShown = settings.developerOptions
+            adapter.notifyDataSetChanged()
+        }
     }
 
     private var statusJob: Job? = null
@@ -192,7 +237,8 @@ class SettingsFragment : BaseSettingsFragment<FragmentSettingsBinding>(FragmentS
 
     // NOTE: The status goes to the title bar of the container as a dot and one word. The count of darkened apps lives in the first row.
     private fun publishStatus(connecting: Boolean) {
-        val container = parentFragment?.parentFragment as? ContainerFragment ?: return
+        //The parent is the container in the list pane, and the navigation host everywhere else
+        val container = parentFragment as? ContainerFragment ?: parentFragment?.parentFragment as? ContainerFragment ?: return
         val type = connection.connectedServiceType
         val connected = type != DarqServiceConnectionProvider.ServiceType.UNKNOWN
         if (connected) {
@@ -317,7 +363,9 @@ class SettingsFragment : BaseSettingsFragment<FragmentSettingsBinding>(FragmentS
         }
     }
 
+    // NOTE: A restore is announced to one listener only, so in two panes the home screen hidden behind the open screen must not listen.
     private fun setupRestoreListener(){
+        if((parentFragment?.parentFragment as? ContainerFragment)?.isTwoPane == true) return
         lifecycleScope.launchWhenResumed {
             sharedViewModel.restoreBus.collect {
                 adapter.notifySwitchSettings()

@@ -9,6 +9,8 @@
     android:layout_marginEnd="@dimen/padding_16"
     android:layout_marginTop="@dimen/padding_8"
     android:layout_marginBottom="@dimen/padding_8"
+    android:paddingTop="@dimen/padding_8"
+    android:paddingBottom="@dimen/padding_8"
     android:paddingStart="@dimen/padding_24"
     android:paddingEnd="@dimen/padding_16"
     android:background="@drawable/main_switch_background"

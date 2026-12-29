@@ -48,6 +48,14 @@ class SettingsAdapter(context: Context, private var items: List<SettingsItem>): 
 
     private val themeColors = ThemeColors
 
+    /** The icon of the highlighted row, 0 for none. Only the two pane layout sets it. */
+    var selectedIcon = 0
+        set(value) {
+            if(field == value) return
+            field = value
+            notifyDataSetChanged()
+        }
+
     private val visibleItems
         get() = items.filter { it.visible.invoke() }
 
@@ -107,8 +115,10 @@ class SettingsAdapter(context: Context, private var items: List<SettingsItem>): 
             .setBottomLeftCornerSize(if(isLast) outer else inner)
             .setBottomRightCornerSize(if(isLast) outer else inner)
             .build()
+        val selected = selectedIcon != 0 && (visible[position] as? SettingsItem.Setting)?.icon == selectedIcon
+        root.isSelected = selected
         root.background = MaterialShapeDrawable(shape).apply {
-            fillColor = ColorStateList.valueOf(ThemeColors.getContainerColor(root.context))
+            fillColor = ColorStateList.valueOf(if(selected) ThemeColors.getIconContainerColor(root.context) else ThemeColors.getContainerColor(root.context))
         }
         root.clipToOutline = true
         root.updateLayoutParams<ViewGroup.MarginLayoutParams> {

@@ -10,9 +10,14 @@ import android.view.animation.Animation
 import androidx.activity.addCallback
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.*
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavController
+import androidx.navigation.NavDirections
+import androidx.navigation.NavHostController
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
@@ -25,6 +30,7 @@ import com.kieronquinn.app.darq.providers.DarqServiceConnectionProvider
 import com.kieronquinn.app.darq.service.autodark.DarqAutoDarkForegroundService
 import com.kieronquinn.app.darq.ui.activities.DarqActivity
 import com.kieronquinn.app.darq.ui.base.*
+import com.kieronquinn.app.darq.ui.screens.settings.SettingsFragment
 import com.kieronquinn.app.darq.utils.extensions.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
@@ -61,6 +67,7 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
         setupInsets()
         setupToolbar(savedInstanceState)
         setupFragmentListener()
+        setupPanes()
         setupNavigation()
         setupLoading()
         setupSnackbar()
@@ -72,6 +79,80 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
                 navigation.navigateBack()
             }
         }
+    }
+
+    val isTwoPane: Boolean
+        get() = resources.configuration.let { usesTwoPanes(it.smallestScreenWidthDp, it.screenWidthDp) }
+
+    private val listPane: SettingsFragment?
+        get() = childFragmentManager.findFragmentById(R.id.list_pane) as? SettingsFragment
+
+    /** The screen open beside the list, so the list can highlight its row. */
+    val openDestinationId: Int?
+        get() = navController.currentDestination?.id
+
+    // NOTE: Rotating restarts the screen, so the layout is chosen once here and the back stack stays as it was.
+    // NOTE: The list is a second home screen outside the navigation graph, and the graph's own home screen stays hidden behind the open screen.
+    private fun setupPanes(){
+        val existing = childFragmentManager.findFragmentById(R.id.list_pane)
+        if(!isTwoPane){
+            if(existing != null) childFragmentManager.beginTransaction().remove(existing).commit()
+            return
+        }
+        androidx.navigation.Navigation.setViewNavController(binding.listPane, navController)
+        if(existing == null) childFragmentManager.beginTransaction().add(R.id.list_pane, SettingsFragment()).commit()
+        val listWidth = (listPaneWidthDp(resources.configuration.screenWidthDp) * resources.displayMetrics.density).toInt()
+        binding.listPane.updateLayoutParams<CoordinatorLayout.LayoutParams> { width = listWidth }
+        binding.detailTitle.updateLayoutParams<CoordinatorLayout.LayoutParams> { marginStart = listWidth }
+        binding.navHostFragment.updateLayoutParams<CoordinatorLayout.LayoutParams> { marginStart = listWidth }
+        //Padding, not a margin, because the scrolling behavior does not subtract a top margin from the height
+        binding.navHostFragment.updatePadding(top = resources.getDimensionPixelSize(R.dimen.detail_title_height))
+        navController.addOnDestinationChangedListener(paneListener)
+    }
+
+    private val paneListener = NavController.OnDestinationChangedListener { _, destination, _ ->
+        if(view == null) return@OnDestinationChangedListener
+        if(destination.id == R.id.settingsFragment){
+            binding.navHostFragment.alpha = 0f
+            binding.navHostFragment.post { openDefaultScreen() }
+        }else if(destination.navigatorName == "fragment"){
+            binding.navHostFragment.alpha = 1f
+            listPane?.showSelected(destination.id)
+        }
+    }
+
+    private fun openDefaultScreen(){
+        if(view == null || childFragmentManager.isStateSaved) return
+        if(navController.currentDestination?.id != R.id.settingsFragment) return
+        navController.navigate(R.id.action_settingsFragment_to_settingsAppPickerFragment)
+    }
+
+    private fun isFirstOpenScreen(): Boolean = navController.previousBackStackEntry?.destination?.id == R.id.settingsFragment
+
+    // NOTE: A tap in the list carries an action of the graph's home screen, so it is followed here and replaces the open screen.
+    private fun openFromListPane(directions: NavDirections): Boolean {
+        if(!isTwoPane) return false
+        val current = navController.currentDestination ?: return false
+        if(current.id == R.id.settingsFragment) return false
+        val target = navController.graph.findNode(R.id.settingsFragment)?.getAction(directions.actionId)?.destinationId ?: return false
+        if(navController.graph.findNode(target)?.navigatorName != "fragment"){
+            navController.navigate(target, directions.arguments)
+        }else if(current.id != target){
+            navController.navigate(target, directions.arguments, NavOptions.Builder().setPopUpTo(R.id.settingsFragment, false).build())
+        }
+        return true
+    }
+
+    // NOTE: The navigation library would answer Back first and pop to the hidden home screen, so two panes answer Back here instead.
+    // NOTE: This runs after the start, because the library turns its own handling on while the screen is being set up.
+    override fun onStart() {
+        super.onStart()
+        if(isTwoPane) (navController as? NavHostController)?.enableOnBackPressed(false)
+    }
+
+    override fun onDestroyView() {
+        navController.removeOnDestinationChangedListener(paneListener)
+        super.onDestroyView()
     }
 
     private fun setupBackground(){
@@ -139,9 +220,9 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
 
     private fun setupToolbar(savedInstanceState: Bundle?){
         with(binding){
-            toolbar.title = savedInstanceState?.getString(STATE_TITLE) ?: getString(R.string.app_name)
+            toolbar.title = savedInstanceState?.getString(STATE_TITLE)?.takeUnless { isTwoPane } ?: getString(R.string.app_name)
             statusVisible = savedInstanceState?.getBoolean(STATE_STATUS, true) ?: true
-            if(savedInstanceState?.getBoolean(STATE_BACK) == true) {
+            if(!isTwoPane && savedInstanceState?.getBoolean(STATE_BACK) == true) {
                 toolbar.navigationIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_back)
             }
             //Always start expanded and without animation, the top fragment then restores its own saved state, so the large title is there from the first frame
@@ -152,6 +233,8 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
                     fragmentExpandedState[currentDestClass] = (verticalOffset == 0)
                 }
             })
+            //Screen readers need a name for the back arrow
+            toolbar.navigationContentDescription = getString(androidx.appcompat.R.string.abc_action_bar_up_description)
             toolbar.setNavigationOnClickListener {
                 lifecycleScope.launchWhenResumed {
                     navigation.navigateBack()
@@ -184,9 +267,13 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
 
     private fun handleNavigationEvent(navigationEvent: Navigation.NavigationEvent) {
         when (navigationEvent) {
-            is Navigation.NavigationEvent.Directions -> navController.navigateSafely(navigationEvent.directions)
+            is Navigation.NavigationEvent.Directions -> if(!openFromListPane(navigationEvent.directions)) navController.navigateSafely(navigationEvent.directions)
             is Navigation.NavigationEvent.Id -> navController.navigateSafely(navigationEvent.id)
-            is Navigation.NavigationEvent.Back -> if(!navController.navigateUp()) activity?.finish()
+            is Navigation.NavigationEvent.Back -> {
+                //In two panes the list is beside the first open screen, so Back from it leaves the app
+                val leaves = isTwoPane && navController.currentDestination?.navigatorName == "fragment" && isFirstOpenScreen()
+                if(leaves || !navController.navigateUp()) activity?.finish()
+            }
             is Navigation.NavigationEvent.PopupTo -> navController.popBackStack(
                 navigationEvent.id,
                 navigationEvent.popInclusive
@@ -232,8 +319,11 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
     }
 
     private suspend fun handleServiceState(serviceState: ContainerSharedViewModel.ServiceState) {
+        val loaded = serviceState is ContainerSharedViewModel.ServiceState.Loaded
         binding.loadingFragment.isVisible = serviceState is ContainerSharedViewModel.ServiceState.Loading
-        binding.navHostFragment.isVisible = serviceState is ContainerSharedViewModel.ServiceState.Loaded
+        binding.navHostFragment.isVisible = loaded
+        binding.listPane.isVisible = loaded && isTwoPane
+        binding.detailTitle.isVisible = loaded && isTwoPane
         if(serviceState is ContainerSharedViewModel.ServiceState.Error){
             when(serviceState.error){
                 DarqServiceConnectionProvider.ServiceFailureReason.SHIZUKU_PERMISSION_REQUIRED -> {
@@ -256,21 +346,26 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
     }
 
     private fun onTopFragmentChanged(topFragment: Fragment){
-        statusVisible = topFragment is com.kieronquinn.app.darq.ui.screens.settings.SettingsFragment
+        val twoPane = isTwoPane
+        //A sheet restored over the home screen must not show the list a second time behind it
+        if(twoPane) binding.navHostFragment.alpha = if(topFragment is SettingsFragment) 0f else 1f
+        statusVisible = twoPane || topFragment is SettingsFragment
         applyStatus()
-        val backIcon = if(topFragment is BackAvailable){
+        val backIcon = if(topFragment is BackAvailable && !(twoPane && isFirstOpenScreen())){
             ContextCompat.getDrawable(requireContext(), R.drawable.ic_back)
         } else null
-        if(topFragment is ProvidesOverflow){
-            setupMenu(topFragment)
-        }else{
-            setupMenu(null)
-        }
+        //In two panes a screen without its own menu keeps the menu of the list
+        setupMenu(topFragment as? ProvidesOverflow ?: listPane?.takeIf { twoPane })
         binding.toolbar.navigationIcon = backIcon
         navController.currentDestination?.label?.let {
             if(it.isBlank()) return@let
-            binding.collapsingToolbar.title = it
-            binding.toolbar.title = it
+            if(twoPane){
+                binding.detailTitle.text = it
+                binding.toolbar.title = getString(R.string.app_name)
+            }else{
+                binding.collapsingToolbar.title = it
+                binding.toolbar.title = it
+            }
         }
         val isExpanded = fragmentExpandedState[topFragment::class.java.name] ?: (topFragment is AutoExpandOnRotate)
         binding.appBar.setExpanded(isExpanded, false)
