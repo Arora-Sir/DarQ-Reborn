@@ -80,6 +80,11 @@ abstract class BaseBottomSheetFragment<T: ViewBinding>(private val inflate: (Lay
             it.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             it.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
             it.navigationBarColor = Color.TRANSPARENT
+            //Repeat the icon color of the screen behind, because the sheet window takes over the system bars
+            WindowCompat.getInsetsController(it, it.decorView).apply {
+                isAppearanceLightStatusBars = resources.getBoolean(R.bool.lightStatusNav)
+                isAppearanceLightNavigationBars = resources.getBoolean(R.bool.lightStatusNav)
+            }
             ViewCompat.setOnApplyWindowInsetsListener(it.decorView) { view, insets ->
                 val navigationInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
                 view.updatePadding(left = navigationInsets.left, right = navigationInsets.right)
