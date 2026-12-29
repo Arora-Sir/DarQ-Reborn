@@ -6,8 +6,14 @@ All notable changes to DarQ Reborn are listed here. Versions follow the GitHub r
 
 ### Added
 * Choose what to restore from a backup: selected apps, appearance, language and all other settings.
+* On wide screens, such as most tablets and open foldables in landscape, the settings list stays on the left and the open screen shows on the right.
 
 ### Fixed
+* Backup no longer saves an empty file after a screen rotation in the file picker or an app language change.
+* Restore no longer ignores the picked file in the same two cases.
+* Both faults are also in 3.2.1, so make a new backup if an old file is 0 bytes.
+* A restored theme mode, accent color and Pure black show as soon as the restore ends.
+* Wrong or garbled lines in the Chinese, Hindi and Ukrainian translations are corrected.
 * Sunset to Sunrise auto dark mode no longer turns dark in daytime and light at night.
 * Sunset to Sunrise mode finds the location for old time zone names such as Asia/Calcutta.
 * Changing the accent color, Pure black or Tinted icons no longer flashes a black screen.
@@ -19,10 +25,12 @@ All notable changes to DarQ Reborn are listed here. Versions follow the GitHub r
 * Switching between Sunset to Sunrise and the Custom schedule removes the alarms of the old schedule.
 
 ### Changed
+* Settings icons are filled Material Symbols, and the About icon is easier to see in dark mode.
+* A very quick tap no longer leaves a row slightly shrunk, and screen readers name the back arrow.
 * Bottom sheets use the Material container color and rounder corners, and wide screens show the accent colors in one row.
 * Filled the missing Ukrainian and Simplified Chinese strings, machine translated.
 * Updated libraries, including libsu 6.0.0 for root mode, LibXposed 102 and commons-suncalc 3.11.
-* Build moved to Android Gradle plugin 9.5, Gradle 9.6 and compileSdk 37.
+* Build moved to Android Gradle plugin 9.5, Gradle 9.6, compileSdk 37 and Java 11.
 
 ## 3.2.1
 
