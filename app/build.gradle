@@ -127,7 +127,7 @@ dependencies {
     implementation 'androidx.preference:preference-ktx:1.2.0'
 
     //libsu (root service)
-    def libsuVersion = '3.2.1'
+    def libsuVersion = '6.0.0'
     implementation "com.github.topjohnwu.libsu:core:$libsuVersion"
     implementation "com.github.topjohnwu.libsu:service:$libsuVersion"
 

@@ -21,7 +21,7 @@ import com.kieronquinn.app.darq.components.settings.DarqSharedPreferences
 import com.kieronquinn.app.darq.utils.extensions.isDarkTheme
 import com.kieronquinn.app.darq.utils.extensions.isShizukuInstalled
 import com.kieronquinn.app.darq.utils.extensions.Shizuku_awaitBinderReceived
-import com.topjohnwu.superuser.Shell
+import com.kieronquinn.app.darq.utils.hasRootShell
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 
@@ -69,7 +69,7 @@ class DarqPersistentService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "onCreate")
-        if (!Shell.rootAccess() && isShizukuInstalled()) {
+        if (!hasRootShell() && isShizukuInstalled()) {
             Shizuku.addBinderReceivedListener(binderReceivedListener)
             Shizuku.addBinderDeadListener(binderDeadListener)
         }
@@ -138,7 +138,7 @@ class DarqPersistentService : LifecycleService() {
 
         lifecycleScope.launch {
             try {
-                if (!Shell.rootAccess() && isShizukuInstalled() && settings.bootWaitShizuku) {
+                if (!hasRootShell() && isShizukuInstalled() && settings.bootWaitShizuku) {
                     if (!Shizuku.pingBinder()) {
                         Log.d(TAG, "Shizuku binder is not ready, waiting for up to 3 minutes...")
                         withTimeoutOrNull(180000L) {
@@ -183,7 +183,7 @@ class DarqPersistentService : LifecycleService() {
 
     override fun onDestroy() {
         Log.d(TAG, "onDestroy")
-        if (!Shell.rootAccess() && isShizukuInstalled()) {
+        if (!hasRootShell() && isShizukuInstalled()) {
             Shizuku.removeBinderReceivedListener(binderReceivedListener)
             Shizuku.removeBinderDeadListener(binderDeadListener)
         }

@@ -16,7 +16,7 @@ import com.kieronquinn.app.darq.service.impl.DarqService
 import com.kieronquinn.app.darq.service.root.DarqRootService
 import com.kieronquinn.app.darq.utils.extensions.isShizukuInstalled
 import com.kieronquinn.app.darq.utils.extensions.suspendCoroutineWithTimeout
-import com.topjohnwu.superuser.Shell
+import com.kieronquinn.app.darq.utils.hasRootShell
 import com.topjohnwu.superuser.ipc.RootService
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -36,7 +36,8 @@ class DarqServiceConnectionProvider(private val context: Context, private val se
         private const val TAG = "DarqServiceConn"
     }
 
-    private val rootServiceIntent = Intent(context, DarqRootService::class.java)
+    //Daemon mode keeps the root service running after the app process ends
+    private val rootServiceIntent = Intent(context, DarqRootService::class.java).addCategory(RootService.CATEGORY_DAEMON_MODE)
     @Volatile
     private var rootService: IDarqService? = null
     private val serviceLock = Mutex()
@@ -135,7 +136,7 @@ class DarqServiceConnectionProvider(private val context: Context, private val se
 
             continuation.invokeOnCancellation {
                 try {
-                    if (Shell.rootAccess()) {
+                    if (hasRootShell()) {
                         RootService.unbind(serviceConnection)
                     } else if (context.isShizukuInstalled()) {
                         Shizuku.unbindUserService(darqProcessArgs, serviceConnection, true)
@@ -145,7 +146,7 @@ class DarqServiceConnectionProvider(private val context: Context, private val se
                 }
             }
 
-            if (Shell.rootAccess()) {
+            if (hasRootShell()) {
                 serviceType = ServiceType.ROOT
                 // NOTE: Bind without calling RootService.stop() first, because DarqRootService.onUnbind returns true and libsu keeps the :root server alive as a daemon after the app process dies.
                 // NOTE: On a fresh app process libsu has no manager yet, so stop() and bind() each spawn a helper through the root shell and both run at the same time.

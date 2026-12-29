@@ -52,7 +52,7 @@ import org.koin.dsl.module
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rikka.sui.Sui
 import com.kieronquinn.app.darq.utils.extensions.isShizukuInstalled
-import com.topjohnwu.superuser.Shell
+import com.kieronquinn.app.darq.utils.hasRootShell
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuProvider
 import android.content.pm.PackageManager
@@ -138,7 +138,7 @@ class DarqApplication : Application() {
         XposedBridge.attach(settings.sharedPreferences) { active ->
             notifyXposedActive(connectionProvider, active)
         }
-        if (!Shell.rootAccess() && isShizukuInstalled()) {
+        if (!hasRootShell() && isShizukuInstalled()) {
                 val binderReceivedListener = object : Shizuku.OnBinderReceivedListener {
                 override fun onBinderReceived() {
                     Log.i("DarQA", "Shizuku binder received")

@@ -16,7 +16,7 @@ import com.kieronquinn.app.darq.utils.extensions.getShizukuLaunchIntent
 import com.kieronquinn.app.darq.utils.extensions.isShizukuInstalled
 import com.kieronquinn.app.darq.utils.extensions.Shizuku_awaitBinderReceived
 import com.kieronquinn.app.darq.components.settings.DarqSharedPreferences
-import com.topjohnwu.superuser.Shell
+import com.kieronquinn.app.darq.utils.hasRootShell
 import android.util.Log
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.android.ext.android.inject
@@ -89,7 +89,7 @@ class BootForegroundService : LifecycleService() {
         }
 
         lifecycleScope.launchWhenCreated {
-            if (!Shell.rootAccess() && isShizukuInstalled() && settings.bootWaitShizuku) {
+            if (!hasRootShell() && isShizukuInstalled() && settings.bootWaitShizuku) {
                 if (!Shizuku.pingBinder()) {
                     Log.d("BootForegroundService", "Shizuku binder is not ready, waiting for up to 3 minutes...")
                     withTimeoutOrNull(180000L) {
