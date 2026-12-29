@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="press_spring_x" type="id" />
+    <item name="press_spring_y" type="id" />
+</resources>

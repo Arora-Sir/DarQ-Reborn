@@ -6,6 +6,7 @@ import android.view.View
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
+import com.kieronquinn.app.darq.R
 
 // NOTE: A tap shrinks the view slightly and a release springs it back, which makes rows and swatches feel physical.
 // NOTE: The listener never consumes the touch, so clicks, long presses, ripples and scrolling behave exactly as before.
@@ -32,10 +33,13 @@ fun View.applyPressFeedback(pressedScale: Float = PRESSED_SCALE) {
     }
 }
 
+// NOTE: Each view keeps one spring per axis, so a release that comes before the first frame turns the shrink around.
+// NOTE: With two springs the release ended at once and left the view small, which shows when the row stays on screen.
 private fun View.springScale(target: Float, damping: Float, stiffness: Float) {
-    for (property in listOf(DynamicAnimation.SCALE_X, DynamicAnimation.SCALE_Y)) {
-        SpringAnimation(this, property, target).apply {
-            spring = SpringForce(target).setDampingRatio(damping).setStiffness(stiffness)
-        }.start()
+    for ((property, key) in listOf(DynamicAnimation.SCALE_X to R.id.press_spring_x, DynamicAnimation.SCALE_Y to R.id.press_spring_y)) {
+        val animation = getTag(key) as? SpringAnimation
+            ?: SpringAnimation(this, property).apply { spring = SpringForce() }.also { setTag(key, it) }
+        animation.spring.setDampingRatio(damping).setStiffness(stiffness)
+        animation.animateToFinalPosition(target)
     }
 }
