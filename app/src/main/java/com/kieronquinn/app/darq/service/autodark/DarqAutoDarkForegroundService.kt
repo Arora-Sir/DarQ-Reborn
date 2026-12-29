@@ -105,6 +105,8 @@ class DarqAutoDarkForegroundService: LifecycleService() {
                 }
                 2 -> {
                     // Custom Schedule Mode: always evaluate state for current time, unless triggered by an alarm with specific intent
+                    //Drop the Sunset to Sunrise alarms, or each one still fires once after a switch to this mode
+                    cancelAlarms(REQUEST_CODE_SUNSET, REQUEST_CODE_SUNRISE)
                     val isDark = if (intent?.hasExtra(KEY_ENABLE_DARK) == true) {
                         intent.getBooleanExtra(KEY_ENABLE_DARK, false)
                     } else {
@@ -131,6 +133,10 @@ class DarqAutoDarkForegroundService: LifecycleService() {
                 }
                 else -> {
                     // Sunset/Sunrise Mode (mode 1)
+                    //Drop the Custom schedule before looking up the sun times, so it goes away even when no location is found
+                    cancelAlarms(REQUEST_CODE_CUSTOM_START, REQUEST_CODE_CUSTOM_END)
+                    workManager.cancelAllWorkByTag(DarqSunriseSunsetWork.TAG_SUNSET)
+                    workManager.cancelAllWorkByTag(DarqSunriseSunsetWork.TAG_SUNRISE)
                     val sunTimes = getNextTriggerTimes()
                     val sunrise = sunTimes?.first
                     val sunset = sunTimes?.second
@@ -292,8 +298,12 @@ class DarqAutoDarkForegroundService: LifecycleService() {
     }
 
     private fun cancelAllScheduledAlarms() {
+        cancelAlarms(REQUEST_CODE_CUSTOM_START, REQUEST_CODE_CUSTOM_END, REQUEST_CODE_SUNSET, REQUEST_CODE_SUNRISE)
+    }
+
+    private fun cancelAlarms(vararg requestCodes: Int) {
         val intent = Intent(this, com.kieronquinn.app.darq.receivers.DarqAlarmReceiver::class.java)
-        listOf(REQUEST_CODE_CUSTOM_START, REQUEST_CODE_CUSTOM_END, REQUEST_CODE_SUNSET, REQUEST_CODE_SUNRISE).forEach { code ->
+        requestCodes.forEach { code ->
             val pendingIntent = PendingIntent.getBroadcast(this, code, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
             if (pendingIntent != null) {
                 alarmManager.cancel(pendingIntent)
