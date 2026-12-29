@@ -34,6 +34,7 @@ class DarqActivity: AppCompatActivity() {
     private val settings by inject<DarqSharedPreferences>()
     private var appliedTheme: String? = null
     private var appliedLanguage = ""
+    private var awaitingResult = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         appliedTheme = ThemeManager.apply(this, settings)
@@ -88,9 +89,12 @@ class DarqActivity: AppCompatActivity() {
             .commitNowAllowingStateLoss()
     }
 
-    //A restore can change the stored language while the screens are showing the old one
-    fun applyLanguageIfChanged() {
+    // NOTE: A restore can change the theme mode, accent, pure black and language while the screens still show the old ones.
+    // NOTE: A theme mode change recreates the activity, which then applies the rest on its own.
+    fun applyRestoredSettings() {
+        ThemeManager.applyNightMode(settings)
         if(AppLanguage.tag(this) != appliedLanguage) applyLanguageInPlace()
+        if(ThemeManager.signature(settings) != appliedTheme) applyThemeInPlace()
     }
 
     override fun onStart() {
@@ -98,10 +102,21 @@ class DarqActivity: AppCompatActivity() {
         AppLanguage.adoptSystemChoice(this)?.let { settings.languageTag = it }
     }
 
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        super.startActivityForResult(intent, requestCode, options)
+        awaitingResult = true
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        awaitingResult = false
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun onStop() {
         super.onStop()
         //The OS locale follows only once the screen is gone, so no relayout shows
-        AppLanguage.syncToSystem(this)
+        // NOTE: Hold the handover while a file picker is open, since the new locale rebuilds the screens and a rebuilt screen never gets the picked file.
+        if(!awaitingResult) AppLanguage.syncToSystem(this)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

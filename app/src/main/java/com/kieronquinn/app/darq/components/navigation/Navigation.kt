@@ -2,9 +2,9 @@ package com.kieronquinn.app.darq.components.navigation
 
 import androidx.annotation.IdRes
 import androidx.navigation.NavDirections
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 
 abstract class Navigation {
 
@@ -26,23 +26,25 @@ abstract class Navigation {
 
 class NavigationImpl: Navigation() {
 
-    private val _navigationBus = MutableSharedFlow<NavigationEvent>()
-    override val navigationBus = _navigationBus.asSharedFlow()
+    // NOTE: A file picker result can arrive before a rebuilt screen is listening, after a rotation or a dark mode or language change.
+    // NOTE: The channel holds the event until a screen collects it, where a shared flow dropped it and the backup stayed empty.
+    private val _navigationBus = Channel<NavigationEvent>(Channel.UNLIMITED)
+    override val navigationBus = _navigationBus.receiveAsFlow()
 
     override suspend fun navigate(id: Int) {
-        _navigationBus.emit(NavigationEvent.Id(id))
+        _navigationBus.send(NavigationEvent.Id(id))
     }
 
     override suspend fun navigate(navDirections: NavDirections) {
-        _navigationBus.emit(NavigationEvent.Directions(navDirections))
+        _navigationBus.send(NavigationEvent.Directions(navDirections))
     }
 
     override suspend fun navigateBack() {
-        _navigationBus.emit(NavigationEvent.Back)
+        _navigationBus.send(NavigationEvent.Back)
     }
 
     override suspend fun navigateUpTo(id: Int, popInclusive: Boolean) {
-        _navigationBus.emit(NavigationEvent.PopupTo(id, popInclusive))
+        _navigationBus.send(NavigationEvent.PopupTo(id, popInclusive))
     }
 
 }
