@@ -294,4 +294,60 @@
         <item quantity="other">已将 %d 个应用设为深色</item>
     </plurals>
 
+
+    <!-- 3.3.0, machine translated -->
+    <string name="item_auto_dark_options_title">自动深色选项</string>
+    <string name="item_auto_dark_header_master">自动深色时间表</string>
+    <string name="item_auto_dark_master_title">启用自动深色时间表</string>
+    <string name="item_auto_dark_master_content">按时间表自动启用深色主题</string>
+    <string name="item_auto_dark_header_mode">时间表模式</string>
+    <string name="item_auto_dark_mode_sun_title">日落到日出</string>
+    <string name="item_auto_dark_mode_sun_content">日落时开启深色模式，日出时关闭</string>
+    <string name="item_auto_dark_mode_custom_title">自定义时间</string>
+    <string name="item_auto_dark_mode_custom_content">按自定义的开始和结束时间开启深色模式</string>
+    <string name="item_auto_dark_mode_system_title">跟随系统主题</string>
+    <string name="item_auto_dark_mode_system_content">实时跟随手机的深色主题设置，切换时 DarQ 立即同步</string>
+    <string name="auto_dark_persistent_service_auto_enabled">已开启后台常驻服务，以便跟随系统主题能即时更新</string>
+    <string name="dialog_disable_persistent_service_title">停用常驻服务？</string>
+    <string name="dialog_disable_persistent_service_message">跟随系统主题需要常驻服务才能即时更新。关闭后，DarQ 仅在打开应用或设备重启时与系统主题同步。</string>
+    <string name="dialog_disable_persistent_service_confirm">仍然停用</string>
+    <string name="item_auto_dark_header_sunset_options">日落和日出选项</string>
+    <string name="item_auto_dark_header_custom_options">自定义时间选项</string>
+    <string name="item_auto_dark_header_target">时间表作用对象</string>
+    <string name="item_auto_dark_target_system_title">系统与 DarQ 深色模式</string>
+    <string name="item_auto_dark_target_system_content">按时间表同时切换 Android 系统深色模式和 DarQ 强制深色</string>
+    <string name="item_auto_dark_target_darq_title">仅 DarQ 强制深色</string>
+    <string name="item_auto_dark_target_darq_content">按时间表切换 DarQ 的应用级强制深色，不改变系统深色模式</string>
+    <string name="item_auto_dark_start_time_title">开始时间（开启深色模式）</string>
+    <string name="item_auto_dark_end_time_title">结束时间（关闭深色模式）</string>
+    <string name="item_use_location_title">使用 GPS 定位</string>
+    <string name="item_use_location_content">使用精确的 GPS 位置计算日落和日出时间</string>
+    <string name="dialog_select_time">选择时间</string>
+    <string name="item_persistent_service_title">保持服务在后台运行</string>
+    <string name="item_persistent_service_content">运行低优先级前台服务，防止系统终止 DarQ 和 Shizuku。强烈建议 OxygenOS、ColorOS 和 HyperOS 用户开启。</string>
+    <string name="item_persistent_notification_settings_title">管理通知</string>
+    <string name="item_persistent_notification_settings_content">点按即可在系统设置中最小化或隐藏后台常驻服务通知。</string>
+    <string name="persistent_foreground_service_notification_title">DarQ 后台服务</string>
+    <string name="persistent_foreground_service_notification_content">正在监听前台应用以应用深色模式。</string>
+    <string name="item_xposed_info_content">DarQ 支持 LSPosed 1.9.2、其仍在维护的分支以及 Vector。
+请在 Xposed 管理器和 DarQ 中同时启用每个应用，更改设置后重启该应用。
+DarQ 会保留设置备份，因此关闭再开启模块不再重置设置。</string>
+    <string name="bottom_sheet_service_timeout_neutral">复制诊断信息</string>
+    <string name="bottom_sheet_service_timeout_copied">诊断信息已复制到剪贴板</string>
+    <string name="item_check_updates_manual_title">检查更新</string>
+    <string name="item_check_updates_manual_content">手动检查 DarQ Reborn 新版本</string>
+    <string name="checking_for_updates">正在检查更新…</string>
+    <string name="up_to_date">DarQ 已是最新版本</string>
+    <string name="check_updates_failed">检查更新失败</string>
+    <string name="download_complete">下载完成</string>
+    <string name="install">安装</string>
+    <string name="close">关闭</string>
+    <string name="app_picker_header_active">已启用</string>
+    <string name="app_picker_header_all">其他应用</string>
+    <string name="item_boot_wait_shizuku_title">开机时等待 Shizuku</string>
+    <string name="item_boot_wait_shizuku_content">开机时等待 Shizuku 启动后再尝试连接，避免出现启动失败通知。</string>
+    <string name="social_website_title">个人网站</string>
+    <string name="social_github_profile_title">GitHub 主页</string>
+    <string name="social_linkedin_profile_title">LinkedIn 主页</string>
+    <string name="social_github_repo_title">GitHub 仓库</string>
 </resources>
