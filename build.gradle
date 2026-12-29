@@ -1,7 +1,7 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
-    ext.kotlin_version = '2.4.21'
+    ext.kotlin_version = '2.5.0'
     // Runtime navigation libraries stay on 2.4.1. Only the safe-args plugin moves, because older plugins do not load on current Android Gradle plugins.
     ext.nav_version = "2.4.1"
     ext.nav_plugin_version = "2.9.8"
