@@ -1,4 +1,4 @@
-"""DarQ Xposed suite for a rooted fleet emulator (Magisk plus LSPosed 1.9.2 or Vector 2.2).
+"""DarQ Xposed suite for a rooted fleet emulator (Magisk plus LSPosed 1.9.2, LSPosed 2 or Vector 2.2).
 
 Runs the legacy Xposed module checks for one DarQ build. Run it first with the 3.1.10 release as a
 baseline and then with the candidate build installed over it, so every fix is shown against the old
@@ -12,9 +12,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import re
+import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
@@ -31,6 +34,8 @@ FLEET = Path.home() / ".gemini/skills/Personal-Skills/Custom-Skills/android-mast
 SU = "/debug_ramdisk/su -c"
 VECTOR_CLI = "/data/adb/modules/zygisk_vector/cli"
 LSPOSED_DB = "/data/adb/lspd/config/modules_config.db"
+LSPOSED2_CLI = "/data/adb/modules/zygisk_lsposed/lspctl"
+DB_COPY = "/data/local/tmp/darq_modules.db"
 FORCE_DARK_PROP = "debug.hwui.force_dark"
 FLEET_KEYS = {"emulator-5570": "a11root", "emulator-5572": "a16root"}
 
@@ -54,13 +59,44 @@ def grant_root(dev: Device, package: str) -> None:
     su(dev, f"/debug_ramdisk/magisk --sqlite 'REPLACE INTO policies (uid,policy,until,logging,notification) VALUES({app_uid(dev, package)},2,0,1,0)'")
 
 
+def lsposed2_database(dev: Device, changes: tuple[str, ...] = ()) -> str:
+    """Reads or changes the LSPosed 2 database on this computer, because the stock images carry no sqlite3 command."""
+    if changes:
+        # The daemon must not hold the database while it is replaced, the reboot that follows starts it again.
+        su(dev, f"{LSPOSED2_CLI} stop")
+    with tempfile.TemporaryDirectory() as folder:
+        local = Path(folder) / "modules_config.db"
+        for suffix in ("", "-wal"):
+            su(dev, f"cp {LSPOSED_DB}{suffix} {DB_COPY}{suffix}; chmod 644 {DB_COPY}{suffix}")
+            dev.adb("pull", f"{DB_COPY}{suffix}", f"{local}{suffix}", check=False)
+        with contextlib.closing(sqlite3.connect(local)) as db:
+            for statement in changes:
+                db.execute(statement)
+            db.commit()
+            modules = db.execute("SELECT module_pkg_name, enabled FROM modules LEFT JOIN modules_state USING (module_pkg_name)").fetchall()
+            scope = db.execute("SELECT app_pkg_name FROM scope").fetchall()
+            db.execute("PRAGMA journal_mode=DELETE")
+        if changes:
+            dev.adb("push", str(local), DB_COPY)
+            su(dev, f"cat {DB_COPY} > {LSPOSED_DB}; rm -f {LSPOSED_DB}-wal {LSPOSED_DB}-shm")
+    su(dev, f"rm -f {DB_COPY} {DB_COPY}-wal")
+    return "; ".join(f"{name} enabled={on}" for name, on in modules) + " / scope " + " ".join(app for (app,) in scope)
+
+
 def enable_module(dev: Device, framework: str, scope: list[str]) -> None:
     if framework == "vector":
         su(dev, f"{VECTOR_CLI} modules enable {PKG}")
         su(dev, f"{VECTOR_CLI} scope add {PKG} {' '.join(scope)}")
         return
+    if framework == "lsposed2":
+        wait_module_row(dev, framework)
+        changes = [f"INSERT OR REPLACE INTO modules_state (module_pkg_name, user_id, enabled) VALUES ('{PKG}', 0, 1)"]
+        changes += [f"INSERT OR IGNORE INTO scope (module_pkg_name, app_pkg_name, user_id) VALUES ('{PKG}', '{app}', 0)" for app in scope]
+        lsposed2_database(dev, tuple(changes))
+        restart(dev)
+        return
     # LSPosed 1.9.2 has no CLI. Its daemon reads this database at boot, so the change is applied by a reboot.
-    wait_module_row(dev)
+    wait_module_row(dev, framework)
     statements = [f"UPDATE modules SET enabled=1 WHERE module_pkg_name='{PKG}'"]
     statements += [f"INSERT OR IGNORE INTO scope (mid, app_pkg_name, user_id) SELECT mid, '{app}', 0 FROM modules WHERE module_pkg_name='{PKG}'" for app in scope]
     su(dev, f"sqlite3 {LSPOSED_DB} \\\"{'; '.join(statements)}\\\"")
@@ -70,6 +106,9 @@ def enable_module(dev: Device, framework: str, scope: list[str]) -> None:
 def disable_module(dev: Device, framework: str) -> None:
     if framework == "vector":
         su(dev, f"{VECTOR_CLI} modules disable {PKG}")
+    elif framework == "lsposed2":
+        lsposed2_database(dev, (f"UPDATE modules_state SET enabled=0 WHERE module_pkg_name='{PKG}'",))
+        restart(dev)
     else:
         su(dev, f"sqlite3 {LSPOSED_DB} \\\"UPDATE modules SET enabled=0 WHERE module_pkg_name='{PKG}'\\\"")
         restart(dev)
@@ -78,6 +117,8 @@ def disable_module(dev: Device, framework: str) -> None:
 def module_state(dev: Device, framework: str) -> str:
     if framework == "vector":
         return su(dev, f"{VECTOR_CLI} modules ls").strip()
+    if framework == "lsposed2":
+        return lsposed2_database(dev)
     return su(dev, f"sqlite3 {LSPOSED_DB} \\\"SELECT module_pkg_name, enabled FROM modules; SELECT app_pkg_name FROM scope\\\"").strip()
 
 
@@ -96,11 +137,14 @@ def restart(dev: Device) -> None:
     time.sleep(20)
 
 
-def wait_module_row(dev: Device, timeout: int = 60) -> None:
+def wait_module_row(dev: Device, framework: str, timeout: int = 60) -> None:
     """LSPosed registers a module asynchronously after its package is installed or replaced."""
     deadline = time.time() + timeout
     while time.time() < deadline:
-        if PKG in su(dev, f"sqlite3 {LSPOSED_DB} \\\"SELECT module_pkg_name FROM modules\\\""):
+        if framework == "lsposed2":
+            if PKG in lsposed2_database(dev):
+                return
+        elif PKG in su(dev, f"sqlite3 {LSPOSED_DB} \\\"SELECT module_pkg_name FROM modules\\\""):
             return
         time.sleep(3)
 
@@ -115,7 +159,7 @@ def launch(dev: Device, activity: str, out_dir: Path, name: str) -> float:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--serial", required=True)
-    parser.add_argument("--framework", choices=("vector", "lsposed"), required=True)
+    parser.add_argument("--framework", choices=("vector", "lsposed", "lsposed2"), required=True)
     parser.add_argument("--apk", type=Path, required=True)
     parser.add_argument("--label", required=True)
     parser.add_argument("--probe-apk", type=Path, default=ROOT / "testing/forcedark-probe/build/outputs/apk/debug/forcedarkprobe-debug.apk")
