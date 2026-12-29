@@ -38,6 +38,9 @@ class SettingsAppPickerViewModelImpl(
 
     private val selectedApps = MutableStateFlow(settings.enabledApps.toMutableList())
 
+    //Sections follow the selection the picker opened with, so a tick does not move the row away under the finger
+    private val sectionApps = settings.enabledApps.toSet()
+
     private val _loadState = MutableStateFlow<LoadState>(
         repository.apps.value?.let { cached ->
             LoadState.Loaded(buildItems(cached, selectedApps.value, "", false))
@@ -86,8 +89,7 @@ class SettingsAppPickerViewModelImpl(
             .map { AppPickerItem.App(it.packageName, it.label, selected.contains(it.packageName)) }
             .toList()
 
-        val activeApps = apps.filter { it.enabled }
-        val inactiveApps = apps.filter { !it.enabled }
+        val (activeApps, inactiveApps) = apps.partition { it.packageName in sectionApps }
 
         val listWithHeaders = mutableListOf<AppPickerItem>()
         if (activeApps.isNotEmpty()) {
