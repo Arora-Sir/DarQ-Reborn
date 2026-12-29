@@ -85,12 +85,16 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
+    <!-- NOTE: Every DarQ sheet pads its own content by the bottom inset. -->
+    <!-- NOTE: Keep the library padding off, or the keyboard and navigation bar heights are counted twice. -->
     <style name="BottomSheet" parent="@style/Widget.Material3.BottomSheet.Modal">
         <item name="android:background">@drawable/bottom_sheet_rounded_bg</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
     </style>
 
     <style name="BottomSheet.Dark" parent="@style/Widget.Material3.BottomSheet.Modal">
         <item name="android:background">@drawable/bottom_sheet_rounded_bg_dark</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
     </style>
 
     <style name="AppTheme.TextAppearance.Popup" parent="TextAppearance.AppCompat.Widget.TextView.SpinnerItem">
