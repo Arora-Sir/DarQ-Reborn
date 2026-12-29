@@ -1,16 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols Rounded "colorize", filled (Apache License 2.0) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24.0dp"
-    android:height="24.0dp"
-    android:viewportWidth="24.0"
-    android:viewportHeight="24.0">
-    <group
-        android:pivotX="12"
-        android:pivotY="12"
-        android:scaleX="0.8"
-        android:scaleY="0.8">
-        <path
-            android:fillColor="?android:textColorPrimary"
-            android:pathData="M20.71,5.63l-2.34,-2.34c-0.39,-0.39 -1.02,-0.39 -1.41,0l-3.12,3.12 -1.93,-1.91 -1.41,1.41 1.42,1.42L3,16.25V21h4.75l8.92,-8.92 1.42,1.42 1.41,-1.41 -1.92,-1.92 3.12,-3.12c0.4,-0.4 0.4,-1.03 0.01,-1.42zM6.92,19L5,17.08l8.06,-8.06 1.92,1.92L6.92,19z" />
-    </group>
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="?android:textColorPrimary"
+        android:pathData="M120,800L120,683Q120,667 126,652.5Q132,638 143,627L478,292L420,236L478,180L554,256L678,132Q683,127 690.5,124Q698,121 706,121Q714,121 721,124Q728,127 734,132L828,226Q833,232 836,239Q839,246 839,254Q839,262 836,269.5Q833,277 828,282L705,405L781,483L724,540L668,482L333,817Q322,828 307.5,834Q293,840 277,840L160,840Q143,840 131.5,828.5Q120,817 120,800ZM200,760L278,760L610,426L534,350L200,682L200,760Z" />
 </vector>

@@ -1,16 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols Rounded "format_paint", filled (Apache License 2.0) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24.0dp"
-    android:height="24.0dp"
-    android:viewportWidth="24.0"
-    android:viewportHeight="24.0">
-    <group
-        android:pivotX="12"
-        android:pivotY="12"
-        android:scaleX="0.75"
-        android:scaleY="0.75">
-        <path
-            android:fillColor="?android:textColorPrimary"
-            android:pathData="M4,2v9c0,1.65 1.35,3 3,3h2v6c0,1.1 0.9,2 2,2h2c1.1,0 2,-0.9 2,-2v-6h2c1.65,0 3,-1.35 3,-3V2C20,2 4,2 4,2zM11,20v-6h2v6H11zM18,11c0,0.55 -0.45,1 -1,1h-2H9H7c-0.55,0 -1,-0.45 -1,-1v-0.93h12V11zM18,8.07H6V4h2.81v2.15h2V4h2.38v2.15h2V4H18V8.07z" />
-    </group>
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="?android:textColorPrimary"
+        android:pathData="M440,880Q407,880 383.5,856.5Q360,833 360,800L360,640L240,640Q207,640 183.5,616.5Q160,593 160,560L160,280Q160,214 207,167Q254,120 320,120L760,120Q777,120 788.5,131.5Q800,143 800,160L800,560Q800,593 776.5,616.5Q753,640 720,640L600,640L600,800Q600,833 576.5,856.5Q553,880 520,880L440,880ZM240,400L720,400L720,200L680,200L680,320Q680,337 668.5,348.5Q657,360 640,360Q623,360 611.5,348.5Q600,337 600,320L600,200L560,200L560,240Q560,257 548.5,268.5Q537,280 520,280Q503,280 491.5,268.5Q480,257 480,240L480,200L320,200Q287,200 263.5,223.5Q240,247 240,280L240,400Z" />
 </vector>
