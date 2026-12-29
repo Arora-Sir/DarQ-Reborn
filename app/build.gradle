@@ -1,6 +1,5 @@
 plugins {
     id 'com.android.application'
-    id 'kotlin-android'
     id 'kotlin-parcelize'
     id 'androidx.navigation.safeargs.kotlin'
     id 'com.google.android.gms.oss-licenses-plugin'
@@ -10,11 +9,11 @@ def tagName = '3.2.1'
 
 android {
     namespace 'com.kieronquinn.app.darq'
-    compileSdk 36
+    compileSdk 37
     defaultConfig {
         applicationId "com.mohitarora.darqreborn"
-        minSdkVersion 29
-        targetSdkVersion 34
+        minSdk 29
+        targetSdk 34
         versionCode 327
         versionName tagName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -62,15 +61,9 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
-        }
-    }
-
     // NOTE: LSPosed 1.9.2 prefers META-INF/xposed/java_init.list when it exists and then never loads assets/xposed_init, which silently breaks DarQ there.
     // NOTE: Every current manager (LSPosed 1.9.2, its forks, Vector 2.2) loads the legacy entry, so the default build ships only that one.
-    // NOTE: Build with -PxposedModernEntry=true to add the LibXposed 101 entry for Vector and LSPosed 2.x.
+    // NOTE: Build with -PxposedModernEntry=true to add the LibXposed entry for Vector and LSPosed 2.x.
     if (project.findProperty('xposedModernEntry') == 'true') {
         sourceSets.main.resources.srcDir 'src/xposedModern/resources'
     }
@@ -136,10 +129,10 @@ dependencies {
     implementation "dev.rikka.shizuku:api:$shizuku_version"
     implementation "dev.rikka.shizuku:provider:$shizuku_version"
 
-    //Xposed: the legacy API (82) entry ships by default, the LibXposed (101) entry only with -PxposedModernEntry=true.
+    //Xposed: the legacy API (82) entry ships by default, the LibXposed entry only with -PxposedModernEntry=true.
     compileOnly 'de.robv.android.xposed:api:82'
-    compileOnly 'io.github.libxposed:api:101.0.1'
-    implementation 'io.github.libxposed:service:101.0.0'
+    compileOnly 'io.github.libxposed:api:102.0.0'
+    implementation 'io.github.libxposed:service:102.0.0'
 
     //Bypass Hidden APIs
     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:4.2'

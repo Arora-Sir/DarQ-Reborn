@@ -5,13 +5,15 @@ plugins {
 }
 
 android {
+    //The probe is plain Java, so it stays free of the Kotlin library
+    enableKotlin = false
     namespace 'com.darq.forcedarkprobe'
     compileSdk 36
 
     defaultConfig {
         applicationId "com.darq.forcedarkprobe"
-        minSdkVersion 29
-        targetSdkVersion 34
+        minSdk 29
+        targetSdk 34
         versionCode 1
         versionName "1.0"
     }
