@@ -247,8 +247,9 @@ def main() -> int:
     start = dev.device_time()
     replaced = dev.install(args.apk, replace_signature_mismatch=True)
     dev.install(args.probe_apk)
-    if replaced:
-        # NOTE: The replaced build starts with no data and no Shizuku grant, so the first-run prompts are accepted before the checks begin.
+    # NOTE: A replaced build, a fresh install and a cleared app all start with no settings and no Shizuku grant.
+    # NOTE: The first-run prompts are accepted before the checks begin.
+    if replaced or not dev.run_as(PKG, f"cat {PREFS}", check=False).strip():
         bootstrap(dev.serial)
 
     original_prefs_xml = dev.run_as(PKG, f"cat {PREFS}", check=False)
