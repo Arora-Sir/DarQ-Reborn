@@ -127,7 +127,7 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
         }else null
     }
 
-    // NOTE: A recreate (Pure black, accent) restores the title that was on screen, so the app name never shows for a few frames.
+    // NOTE: A rebuild (Pure black, accent) restores the title that was on screen, so the app name never shows for a few frames.
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         if(view != null) {

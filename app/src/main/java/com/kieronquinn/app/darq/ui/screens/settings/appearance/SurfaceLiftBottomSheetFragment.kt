@@ -87,7 +87,7 @@ class SurfaceLiftBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomShe
                 if (chosen != start) {
                     settings.themePureBlackLift = chosen * 10
                     if (requireContext().isDarkTheme) {
-                        requireActivity().recreate()
+                        (requireActivity() as com.kieronquinn.app.darq.ui.activities.DarqActivity).applyThemeInPlace()
                     }
                 }
             }

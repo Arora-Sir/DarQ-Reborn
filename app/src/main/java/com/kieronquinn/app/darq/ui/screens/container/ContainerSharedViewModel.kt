@@ -144,7 +144,11 @@ class ContainerSharedViewModelImpl(context: Context, private val serviceProvider
 
     override fun loadService() {
         viewModelScope.launch {
-            _loadingState.emit(ServiceState.Loading)
+            //A connected service is reported at once, so a rebuilt screen does not blink to the connecting screen
+            _loadingState.emit(
+                if(serviceProvider.getConnectedServiceOrNull() != null) ServiceState.Loaded(serviceProvider::getService)
+                else ServiceState.Loading
+            )
         }
     }
 

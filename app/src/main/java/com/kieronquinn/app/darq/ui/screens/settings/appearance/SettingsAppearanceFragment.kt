@@ -163,7 +163,7 @@ class SettingsAppearanceFragment: BaseSettingsFragment<FragmentSettingsDeveloper
     }
 
     private fun rebuild() {
-        view?.post { activity?.recreate() }
+        (activity as? com.kieronquinn.app.darq.ui.activities.DarqActivity)?.applyThemeInPlace()
     }
 
 }

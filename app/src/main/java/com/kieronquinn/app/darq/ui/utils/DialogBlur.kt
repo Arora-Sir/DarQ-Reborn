@@ -32,7 +32,7 @@ fun MaterialAlertDialogBuilder.showBlurred(activity: Activity, beforeShow: (Aler
             start()
         }
     }
-    //A dialog still showing when its activity is rebuilt (a theme change recreates it) would leak its window, so it is dismissed with the activity
+    //A dialog still showing when its activity is rebuilt (a light or dark mode change recreates it) would leak its window, so it is dismissed with the activity
     val lifecycle = (activity as? LifecycleOwner)?.lifecycle
     val observer = object : DefaultLifecycleObserver {
         override fun onDestroy(owner: LifecycleOwner) {

@@ -63,7 +63,23 @@ class DarqActivity: AppCompatActivity() {
             config.setLocale(locale)
             res.updateConfiguration(config, res.displayMetrics)
         }
-        //The old container hands its saved state to the new one, so every screen of the back stack is rebuilt in the same transaction and the user stays where they were
+        rebuildScreens()
+    }
+
+    //Recreating the activity shows the splash window background before the first frame, so an accent or pure black change is applied in place too
+    //Posted, so a sheet that has just called dismiss() is gone before the screens are saved
+    fun applyThemeInPlace() {
+        window.decorView.post {
+            if(isDestroyed || supportFragmentManager.isStateSaved) return@post
+            //Reapplying the base theme clears the attributes the previous accent and pure black set
+            theme.applyStyle(R.style.AppTheme, true)
+            appliedTheme = ThemeManager.apply(this, settings)
+            rebuildScreens()
+        }
+    }
+
+    //The old container hands its saved state to the new one, so every screen of the back stack is rebuilt in the same transaction and the user stays where they were
+    private fun rebuildScreens() {
         val old = supportFragmentManager.findFragmentById(R.id.container_fragment)
         val container = com.kieronquinn.app.darq.ui.screens.container.ContainerFragment()
         old?.let { container.setInitialSavedState(supportFragmentManager.saveFragmentInstanceState(it)) }
@@ -100,7 +116,7 @@ class DarqActivity: AppCompatActivity() {
         AppLanguage.enforce(this, "onResume")
         //An accent or pure black change made elsewhere (a restore, another task) only shows after the theme is applied again
         if(ThemeManager.signature(settings) != appliedTheme){
-            recreate()
+            applyThemeInPlace()
         }
     }
 

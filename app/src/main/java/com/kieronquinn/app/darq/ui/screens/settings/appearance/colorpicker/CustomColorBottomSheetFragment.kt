@@ -184,8 +184,8 @@ class CustomColorBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomShe
         settings.themeAccent = ThemeManager.ACCENT_CUSTOM
         settings.monetColor = color
         dismiss()
-        //The accent lives in the activity theme, so it shows only after the activity is rebuilt
-        requireActivity().recreate()
+        //The accent lives in the activity theme, so it shows only after the screens are rebuilt
+        (requireActivity() as com.kieronquinn.app.darq.ui.activities.DarqActivity).applyThemeInPlace()
     }
 
 }

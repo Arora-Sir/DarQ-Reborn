@@ -141,9 +141,9 @@ class ColorPickerBottomSheetFragment : BaseBottomSheetFragment<FragmentBottomShe
         }
         settings.themeAccent = draftAccent
         draftCustom?.let { settings.monetColor = it }
-        dialog?.dismiss()
-        //The accent lives in the activity theme, so it shows only after the activity is rebuilt
-        requireActivity().recreate()
+        dismiss()
+        //The accent lives in the activity theme, so it shows only after the screens are rebuilt
+        (requireActivity() as com.kieronquinn.app.darq.ui.activities.DarqActivity).applyThemeInPlace()
     }
 
 }
