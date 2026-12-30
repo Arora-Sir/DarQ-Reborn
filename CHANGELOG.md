@@ -2,10 +2,11 @@
 
 All notable changes to DarQ Reborn are listed here. Versions follow the GitHub releases at https://github.com/Arora-Sir/DarQ-Reborn/releases.
 
-## Unreleased
+## 3.3.1
 
 ### Changed
 * On phones with a recent Android version, a Back swipe previews the screen it leads to before you lift your finger, including the home screen.
+* Gesture apps that replace the system Back swipe send a plain Back press, so no preview shows with them.
 
 ## 3.3.0
 
