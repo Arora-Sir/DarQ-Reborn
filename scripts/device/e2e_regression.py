@@ -384,6 +384,21 @@ def main() -> int:
         except Exception as error:
             report.add("S11", "Language switch keeps the screen and can be undone", False, str(error))
 
+        # S12: Back must still leave a screen after a sheet on it was closed with Back.
+        try:
+            open_main(dev)
+            dev.tap_text("Appearance")
+            dev.wait_for_text("Theme", timeout=15)
+            dev.tap_text("Theme")
+            time.sleep(2)
+            dev.back()
+            time.sleep(2)
+            dev.back()
+            dev.wait_for_text(MAIN_LIST_TEXT, timeout=15)
+            report.add("S12", "Back leaves a screen after a sheet is closed with Back", True, "Settings list rendered")
+        except Exception as error:
+            report.add("S12", "Back leaves a screen after a sheet is closed with Back", False, str(error))
+
         # S7: without LSPosed the Xposed entry stays hidden.
         open_main(dev)
         report.add("S7", "No Xposed entry without LSPosed", not dev.find(text="Xposed Module"), "Entry hidden")

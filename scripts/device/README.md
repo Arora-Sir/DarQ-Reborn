@@ -54,7 +54,7 @@ uv run --with pillow python scripts/device/run_matrix.py --targets a10 a16root -
 
 ## Suites
 
-`e2e_regression.py` covers Shizuku or root mode: launch and service connection, the settings snapshot and its restore after the preferences file is lost, force dark reaching a selected app and leaving a deselected one, the main settings screens, the hidden Xposed entry, Auto Dark being re-armed after an in-place update, and a crash sweep.
+`e2e_regression.py` covers Shizuku or root mode: launch and service connection, the settings snapshot and its restore after the preferences file is lost, force dark reaching a selected app and leaving a deselected one, the main settings screens, Back after a sheet is closed, the hidden Xposed entry, Auto Dark being re-armed after an in-place update, and a crash sweep.
 
 `e2e_xposed.py` covers the Xposed module: module and scope setup through the Vector CLI or the LSPosed database, the self-hook, the SystemProperties hook, Aggressive Force Dark on an opted-out app, clearing a stale global force dark value, the settings snapshot surviving the LSPosed preferences redirect going away, and the hook failure log.
 

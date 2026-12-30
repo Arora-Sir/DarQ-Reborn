@@ -2,8 +2,8 @@
 
 buildscript {
     ext.kotlin_version = '2.5.0'
-    // Runtime navigation libraries stay on 2.4.1. Only the safe-args plugin moves, because older plugins do not load on current Android Gradle plugins.
-    ext.nav_version = "2.4.1"
+    // Keep the runtime navigation libraries and the safe-args plugin on the same version.
+    ext.nav_version = "2.9.8"
     ext.nav_plugin_version = "2.9.8"
     repositories {
         google()

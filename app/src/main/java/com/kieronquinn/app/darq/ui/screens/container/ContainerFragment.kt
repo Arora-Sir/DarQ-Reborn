@@ -74,7 +74,10 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
         setupSettingsListener()
         setupAutoDarkService()
         setupUpdateChecker()
-        requireActivity().onBackPressedDispatcher.addCallback(this) {
+        // NOTE: Android shows no preview of where Back leads while an app callback is on, so only two panes answer Back here.
+        // NOTE: In one pane the screens receive Back only while this fragment is the primary navigation fragment.
+        parentFragmentManager.beginTransaction().setPrimaryNavigationFragment(if(isTwoPane) null else this).commitAllowingStateLoss()
+        requireActivity().onBackPressedDispatcher.addCallback(this, enabled = isTwoPane) {
             lifecycleScope.launch {
                 navigation.navigateBack()
             }
@@ -152,6 +155,7 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
 
     override fun onDestroyView() {
         navController.removeOnDestinationChangedListener(paneListener)
+        navController.removeOnDestinationChangedListener(headerListener)
         super.onDestroyView()
     }
 
@@ -249,14 +253,17 @@ class ContainerFragment: BoundFragment<FragmentContainerBinding>(FragmentContain
     }
 
     private fun setupFragmentListener(){
-        navHostFragment.childFragmentManager.addOnBackStackChangedListener {
-            getTopFragment()?.let {
-                onTopFragmentChanged(it)
-            }
-        }
+        navController.addOnDestinationChangedListener(headerListener)
+        // NOTE: A rebuild can come back with a sheet as the destination, so the screen under it is read once here.
         binding.navHostFragment.post {
             onTopFragmentChanged(getTopFragment() ?: return@post)
         }
+    }
+
+    // NOTE: A back gesture moves the fragments when the finger lands and the destination when it lifts, so the header follows the destination.
+    // NOTE: The post lets the fragment change finish first, and a sheet leaves the header of the screen under it alone.
+    private val headerListener = NavController.OnDestinationChangedListener { _, destination, _ ->
+        if(destination.navigatorName == "fragment") view?.post { if(view != null) getTopFragment()?.let(::onTopFragmentChanged) }
     }
 
     private fun setupNavigation() = lifecycleScope.launchWhenResumed {

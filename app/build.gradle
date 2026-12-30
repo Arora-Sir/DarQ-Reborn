@@ -85,6 +85,9 @@ dependencies {
     //AndroidX
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation "androidx.fragment:fragment-ktx:1.9.2"
+    // NOTE: Keep androidx.transition at 1.5.1 or newer, above the 1.5.0 that Material asks for.
+    // NOTE: Older builds ignore the end of a Back key press and leave the old screen drawn over the new one.
+    implementation 'androidx.transition:transition:1.7.2'
     implementation 'androidx.core:core-ktx:1.20.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation "androidx.work:work-runtime-ktx:2.11.2"
