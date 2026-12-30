@@ -2,6 +2,12 @@
 
 All notable changes to DarQ Reborn are listed here. Versions follow the GitHub releases at https://github.com/Arora-Sir/DarQ-Reborn/releases.
 
+## 3.3.2
+
+* Darken apps through Shizuku or root when the Xposed module cannot read DarQ's settings, as expected on LSPosed 2.3.0, and say so on the home screen.
+* Keep a language picked in Android's app language screen before DarQ is first opened, instead of erasing it.
+* Rewrite unclear Hindi lines, and write Force Dark, root and issue in Hindi.
+
 ## 3.3.1
 
 ### Changed
