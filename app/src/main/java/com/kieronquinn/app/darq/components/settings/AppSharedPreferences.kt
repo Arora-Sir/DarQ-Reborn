@@ -7,6 +7,7 @@ import android.content.SharedPreferences
 import android.util.Log
 import com.kieronquinn.app.darq.BuildConfig
 import com.kieronquinn.app.darq.components.xposed.XposedBridge
+import com.kieronquinn.app.darq.components.xposed.XposedState
 import com.kieronquinn.app.darq.model.settings.IPCSetting
 import com.kieronquinn.app.darq.model.xposed.XposedSelfHooks
 import com.kieronquinn.app.darq.utils.extensions.ReadWriteProperty
@@ -55,6 +56,7 @@ class AppSharedPreferences(private val context: Context): DarqSharedPreferences(
                 makeWorldReadable()
             }
         }catch (e: SecurityException){
+            XposedState.isSharedFileRefused = true
             context.getSharedPreferences(
                 prefsFile,
                 Context.MODE_PRIVATE

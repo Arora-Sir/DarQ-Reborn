@@ -93,6 +93,12 @@ class SettingsFragment : BaseSettingsFragment<FragmentSettingsBinding>(FragmentS
                 tapAction = viewModel::onXposedClicked
             ),
             SettingsItem.Setting(
+                R.drawable.ic_xposed_round,
+                getString(R.string.item_xposed_title),
+                getString(R.string.item_xposed_blocked_content),
+                visible = { XposedState.isBlocked }
+            ),
+            SettingsItem.Setting(
                 R.drawable.ic_restore_round,
                 getString(R.string.item_backup_restore_title),
                 getString(R.string.item_backup_restore_content),

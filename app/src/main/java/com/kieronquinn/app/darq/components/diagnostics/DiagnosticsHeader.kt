@@ -48,6 +48,7 @@ class DiagnosticsHeader(
         get() = when {
             XposedBridge.isActiveNow -> "active through LibXposed"
             XposedState.isActive -> "active through the legacy entry"
+            XposedState.isBlocked -> "on, but the framework does not share DarQ's settings"
             else -> "not active"
         }
 

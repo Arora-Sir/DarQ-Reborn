@@ -83,6 +83,7 @@
     <string name="item_backup_restore_group_other">All other settings</string>
     <string name="item_xposed_title">Xposed Module</string>
     <string name="item_xposed_content">Change settings of the DarQ Xposed module</string>
+    <string name="item_xposed_blocked_content">Paused. It cannot read DarQ\'s settings on this framework, so Shizuku or root darkens apps instead.</string>
     <string name="item_xposed_aggressive_dark_title">Aggressive Force Dark</string>
     <string name="item_xposed_aggressive_dark_content">Override apps changing theme to a light style when in dark mode. This may cause color issues in some apps.</string>
     <string name="item_xposed_invert_status_bar_fix_title">Fix Status Bar Inversion</string>
