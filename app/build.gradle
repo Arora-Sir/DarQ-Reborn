@@ -139,7 +139,7 @@ dependencies {
     implementation 'io.github.libxposed:service:102.0.0'
 
     //Bypass Hidden APIs
-    implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:4.2'
+    implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.2'
 
     //Stubs for hidden APIs used by service. Shouldn't be included in APK.
     compileOnly project(':systemstubs')
