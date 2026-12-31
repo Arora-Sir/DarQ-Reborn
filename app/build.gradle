@@ -118,7 +118,7 @@ dependencies {
 
     //Play Services OSS
     implementation 'com.google.android.gms:play-services-oss-licenses:17.0.0'
-    implementation "ru.noties.markwon:core:3.0.2"
+    implementation "ru.noties.markwon:core:3.1.0"
 
     //Preference Support
     implementation 'androidx.preference:preference-ktx:1.2.0'
