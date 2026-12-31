@@ -117,7 +117,7 @@ dependencies {
     implementation 'org.shredzone.commons:commons-suncalc:3.11'
 
     //Play Services OSS
-    implementation 'com.google.android.gms:play-services-oss-licenses:17.0.0'
+    implementation 'com.google.android.gms:play-services-oss-licenses:17.5.3'
     implementation "ru.noties.markwon:core:3.0.2"
 
     //Preference Support
